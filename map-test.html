@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ONLY ME 地图联调</title><style>body{font:16px system-ui;background:#f3f5f0;color:#304438;margin:20px}button{font:inherit;padding:12px;margin:5px;border:0;border-radius:12px;background:#84988b;color:white}#map{height:340px;background:#e1e8df;border-radius:16px}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><h2>ONLY ME · 地图联调</h2><p>仅使用模拟地点，不读取私人记录。点击按钮才联网。</p><button id="load">加载真实地图</button><button id="geo">测试地址识别</button><button id="search">测试地点搜索</button><button id="convert">测试坐标转换</button><div id="map">地图尚未加载</div><pre id="log"></pre><script>
+const proxy='https://only-me-amap.varinka1028.workers.dev';
+const log=t=>document.getElementById('log').textContent+=t+'\n';
+window._AMapSecurityConfig={serviceHost:proxy+'/_AMapService'};
+let ready,map;
+function sdk(){if(!ready)ready=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://webapi.amap.com/maps?v=2.0&key=2b1b33f58b5ba1c687ebb9f4640037ad';s.onload=()=>window.AMap?resolve(AMap):reject(Error('SDK unavailable'));s.onerror=()=>reject(Error('SDK load failed'));document.head.append(s);setTimeout(()=>reject(Error('SDK timeout')),20000)});return ready}
+async function run(fn){try{await fn()}catch(e){log('失败: '+e.message)}}
+async function api(path){const r=await fetch(proxy+path);const d=await r.json();log('HTTP '+r.status+' '+JSON.stringify(d));}
+document.getElementById('geo').onclick=()=>run(()=>api('/regeo?location=116.397428,39.90923'));
+document.getElementById('search').onclick=()=>run(()=>api('/search?keywords='+encodeURIComponent('北京故宫')));
+document.getElementById('load').onclick=()=>run(async()=>{const A=await sdk();if(map)map.destroy();map=new A.Map('map',{zoom:14,center:[116.397428,39.90923]});map.on('complete',()=>log('地图 complete 事件；请目视确认街道底图'));const marker=new A.Marker({position:[116.397428,39.90923],title:'模拟情绪：平静'});map.add(marker);marker.on('click',()=>log('模拟回忆：平静'));log('地图对象已创建，请检查底图、缩放和标记')});
+document.getElementById('convert').onclick=()=>run(async()=>{const A=await sdk();A.convertFrom([116.391,39.907],'gps',(status,result)=>log('坐标转换 '+status+' '+JSON.stringify(result)))});
+window.addEventListener('offline',()=>log('离线事件触发（非正式应用离线测试）'));
+</script></html>
