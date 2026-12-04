@@ -1,4 +1,5 @@
 const storageKey = 'only-me-mp:entries'
+const letterStorageKey = 'only-me-mp:letters'
 
 function readEntries() {
   const value = wx.getStorageSync(storageKey)
@@ -16,4 +17,15 @@ function writeEntries(entries) {
   wx.setStorageSync(storageKey, entries)
 }
 
-module.exports = { readEntries, writeEntries, localDateTime }
+function readLetters() {
+  const saved = wx.getStorageSync(letterStorageKey)
+  if (saved === '') return []
+  if (!Array.isArray(saved)) throw new Error('Invalid letter storage')
+  return saved
+}
+
+function writeLetters(letters) {
+  wx.setStorageSync(letterStorageKey, letters)
+}
+
+module.exports = { readEntries, writeEntries, readLetters, writeLetters, localDateTime }

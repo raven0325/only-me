@@ -1,14 +1,5 @@
 const { showTheme } = require('../../shared/theme')
-const { localDateTime } = require('../../shared/entries')
-
-const storageKey = 'only-me-mp:letters'
-
-function readLetters() {
-  const saved = wx.getStorageSync(storageKey)
-  if (saved === '') return []
-  if (!Array.isArray(saved)) throw new Error('Invalid letter storage')
-  return saved
-}
+const { localDateTime, readLetters, writeLetters } = require('../../shared/entries')
 
 function dateString(date) {
   return localDateTime(date).slice(0, 10)
@@ -67,7 +58,7 @@ Page({
       const letters = readLetters()
       let id = now.getTime()
       while (letters.some(letter => letter.id === id)) id += 1
-      wx.setStorageSync(storageKey, [{ id, text, openingDate }, ...letters])
+      writeLetters([{ id, text, openingDate }, ...letters])
     } catch (error) {
       this.setData({ message: '未能封存，草稿已保留，请稍后重试。' })
       return
@@ -86,7 +77,7 @@ Page({
         if (!confirm) return
         try {
           const letters = readLetters().filter(letter => letter.id !== id)
-          wx.setStorageSync(storageKey, letters)
+          writeLetters(letters)
           this.refresh()
         } catch (error) {
           this.setData({ message: '删除失败，请稍后重试。' })

@@ -1,0 +1,9 @@
+<view class="screen theme-{{theme}}">
+  <view class="title">数据与备份</view>
+  <view class="card">
+    <view>导出完整的本机记录。备份包含私人内容，请保存到你自己能访问的位置。</view>
+    <button class="choice" disabled="{{busy}}" bindtap="exportBackup">导出备份文件</button>
+    <button class="choice" disabled="{{busy}}" bindtap="importBackup">从微信聊天选择备份</button>
+  </view>
+  <view wx:if="{{message}}" class="note">{{message}}</view>
+</view>

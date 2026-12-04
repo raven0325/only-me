@@ -1,0 +1,161 @@
+const { readEntries, writeEntries, readLetters, writeLetters } = require('./entries')
+const { managedAttachment, attachmentPath, removeAttachments, maxPhotos, maxPhotoBytes, maxVideoBytes } = require('./photos')
+
+const archiveType = 'only-me-mini-backup'
+const archiveVersion = 1
+const maxArchiveBytes = 36 * 1024 * 1024
+const maxMediaBytes = 24 * 1024 * 1024
+const formats = {
+  photo: { extension: /^\.(?:jpe?g|png|webp|gif|heic)$/i, max: maxPhotoBytes },
+  video: { extension: /^\.(?:mp4|mov|m4v|webm)$/i, max: maxVideoBytes },
+  voice: { extension: /^\.mp3$/i, max: 1024 * 1024 }
+}
+
+function invalid() {
+  throw new Error('备份格式不正确或版本不受支持。')
+}
+
+function dateIsValid(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const date = new Date(value + 'T00:00:00Z')
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
+}
+
+function safeText(value, length) {
+  return typeof value === 'string' && value.length <= length
+}
+
+function archiveAttachment(media, format, budget) {
+  if (!media || typeof media.extension !== 'string' || !format.extension.test(media.extension) ||
+      typeof media.data !== 'string' || !media.data.length ||
+      media.data.length > Math.ceil(format.max / 3) * 4 ||
+      media.data.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(media.data)) invalid()
+  const bytes = media.data.length / 4 * 3 - (media.data.endsWith('==') ? 2 : media.data.endsWith('=') ? 1 : 0)
+  budget.bytes += bytes
+  if (bytes > format.max || budget.bytes > maxMediaBytes) invalid()
+  return { extension: media.extension.toLowerCase(), data: media.data }
+}
+
+function archiveDiary(entry, budget) {
+  if (!entry || !Number.isSafeInteger(entry.id) || entry.id <= 0 ||
+      !safeText(entry.text, 2000) || !safeText(entry.mood || '', 30) ||
+      typeof entry.date !== 'string' || !/^\d{4}-\d{2}-\d{2} (?:[01]\d|2[0-3]):[0-5]\d$/.test(entry.date) ||
+      !dateIsValid(entry.date.slice(0, 10))) invalid()
+  const tags = entry.tags ?? []
+  const photos = entry.photos ?? []
+  if (!Array.isArray(tags) || tags.length > 8 ||
+      tags.some(tag => typeof tag !== 'string' || !tag.trim() || Array.from(tag).length > 16) ||
+      !Array.isArray(photos) || photos.length > maxPhotos) invalid()
+  const location = entry.location ?? null
+  if (location && (!Number.isFinite(location.latitude) || Math.abs(location.latitude) > 90 ||
+      !Number.isFinite(location.longitude) || Math.abs(location.longitude) > 180)) invalid()
+  return {
+    id: entry.id, date: entry.date, text: entry.text, mood: entry.mood || '', tags,
+    location: location ? { latitude: location.latitude, longitude: location.longitude } : null,
+    photos: photos.map(photo => archiveAttachment(photo, formats.photo, budget)),
+    video: entry.video ? archiveAttachment(entry.video, formats.video, budget) : null,
+    voice: entry.voice ? archiveAttachment(entry.voice, formats.voice, budget) : null
+  }
+}
+
+function validateArchive(data) {
+  if (!data || data.type !== archiveType || data.version !== archiveVersion ||
+      !Array.isArray(data.entries) || !Array.isArray(data.letters)) invalid()
+  const budget = { bytes: 0 }
+  const entries = data.entries.map(entry => archiveDiary(entry, budget))
+  const letters = data.letters.map(letter => {
+    if (!letter || !Number.isSafeInteger(letter.id) || letter.id <= 0 ||
+        !safeText(letter.text, 2000) || !letter.text.trim() ||
+        typeof letter.openingDate !== 'string' || !dateIsValid(letter.openingDate)) invalid()
+    const { id, text, openingDate } = letter
+    return { id, text, openingDate }
+  })
+  return { entries, letters }
+}
+
+function makeArchive() {
+  const fs = wx.getFileSystemManager()
+  let totalBytes = 0
+  function encode(path, format) {
+    if (!path) return null
+    const extension = path.match(/\.[a-z0-9]+$/i)?.[0]
+    if (!managedAttachment(path) || !extension || !format.extension.test(extension)) {
+      throw new Error('发现无法备份的附件，未生成不完整的备份。')
+    }
+    const { size } = fs.statSync(path)
+    totalBytes += size
+    if (size > format.max || totalBytes > maxMediaBytes) {
+      throw new Error('媒体附件合计超过 24 MB，或单个附件超过限制。')
+    }
+    return { extension, data: fs.readFileSync(path, 'base64') }
+  }
+  const entries = readEntries().map(entry => ({
+    ...entry,
+    photos: (entry.photos || []).map(path => encode(path, formats.photo)),
+    video: encode(entry.video, formats.video),
+    voice: encode(entry.voice, formats.voice)
+  }))
+  const archive = { type: archiveType, version: archiveVersion, ...validateArchive({ type: archiveType, version: archiveVersion, entries, letters: readLetters() }) }
+  return JSON.stringify(archive)
+}
+
+function openArchive(file) {
+  const fs = wx.getFileSystemManager()
+  if (fs.statSync(file).size > maxArchiveBytes) throw new Error('备份文件超过 36 MB。')
+  let parsed
+  try {
+    parsed = JSON.parse(fs.readFileSync(file, 'utf8'))
+  } catch (error) {
+    invalid()
+  }
+  return validateArchive(parsed)
+}
+
+function newRecords(existing, incoming) {
+  const ids = new Set(existing.map(record => record.id))
+  return incoming.filter(record => {
+    if (ids.has(record.id)) return false
+    ids.add(record.id)
+    return true
+  })
+}
+
+function mergeArchive(archive) {
+  const existingEntries = readEntries()
+  const existingLetters = readLetters()
+  const newEntries = newRecords(existingEntries, archive.entries)
+  const newLetters = newRecords(existingLetters, archive.letters)
+  const created = []
+  const fs = wx.getFileSystemManager()
+  function decode(media) {
+    if (!media) return ''
+    const path = attachmentPath(fs, media.extension)
+    created.push(path)
+    fs.writeFileSync(path, media.data, 'base64')
+    return path
+  }
+  try {
+    if (newEntries.length) {
+      const restored = newEntries.map(entry => ({
+        ...entry, photos: entry.photos.map(decode), video: decode(entry.video), voice: decode(entry.voice)
+      }))
+      writeEntries([...existingEntries, ...restored].sort((a, b) => b.id - a.id))
+    }
+  } catch (error) {
+    removeAttachments(created)
+    throw new Error('日记恢复失败，原记录已保留。请确认本机空间后重试。')
+  }
+  let letterError = false
+  try {
+    if (newLetters.length) writeLetters([...existingLetters, ...newLetters].sort((a, b) => b.id - a.id))
+  } catch (error) {
+    letterError = true
+  }
+  return {
+    entries: newEntries.length, letters: letterError ? 0 : newLetters.length,
+    skipped: archive.entries.length + archive.letters.length - newEntries.length - newLetters.length,
+    letterError
+  }
+}
+
+module.exports = { makeArchive, openArchive, mergeArchive, maxArchiveBytes }

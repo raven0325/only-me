@@ -6,20 +6,29 @@ function attachmentDirectory() {
   return wx.env.USER_DATA_PATH + '/diary-photos'
 }
 
-function persistAttachments(attachments, created) {
-  if (!attachments.some(attachment => attachment.temporary)) return attachments.map(attachment => attachment.path)
-  const fs = wx.getFileSystemManager()
+function managedAttachment(path) {
+  const prefix = attachmentDirectory() + '/'
+  return typeof path === 'string' && path.startsWith(prefix) && /^\d+-[a-z0-9-]+\.[a-z0-9]+$/i.test(path.slice(prefix.length))
+}
+
+function attachmentPath(fs, extension) {
   const directory = attachmentDirectory()
   try {
     fs.accessSync(directory)
   } catch (error) {
     fs.mkdirSync(directory, true)
   }
+  return directory + '/' + Date.now() + '-' + Math.random().toString(36).slice(2) + extension
+}
 
-  return attachments.map((attachment, index) => {
+function persistAttachments(attachments, created) {
+  if (!attachments.some(attachment => attachment.temporary)) return attachments.map(attachment => attachment.path)
+  const fs = wx.getFileSystemManager()
+
+  return attachments.map(attachment => {
     if (!attachment.temporary) return attachment.path
     const extension = attachment.path.match(/\.(?:jpe?g|png|webp|gif|heic|mp4|mov|m4v|webm|mp3)$/i)?.[0] || (attachment.voice ? '.mp3' : attachment.video ? '.mp4' : '.jpg')
-    const destination = directory + '/' + Date.now() + '-' + Math.random().toString(36).slice(2) + '-' + index + extension
+    const destination = attachmentPath(fs, extension)
     created.push(destination)
     fs.copyFileSync(attachment.path, destination)
     return destination
@@ -29,9 +38,8 @@ function persistAttachments(attachments, created) {
 function removeAttachments(paths) {
   if (!paths.length) return
   const fs = wx.getFileSystemManager()
-  const prefix = attachmentDirectory() + '/'
   for (const path of paths) {
-    if (!path.startsWith(prefix) || path.slice(prefix.length).includes('/')) continue
+    if (!managedAttachment(path)) continue
     try {
       fs.unlinkSync(path)
     } catch (error) {
@@ -53,4 +61,4 @@ function previewVideo(event) {
   })
 }
 
-module.exports = { maxPhotos, maxPhotoBytes, maxVideoBytes, persistAttachments, removeAttachments, previewPhotos, previewVideo }
+module.exports = { maxPhotos, maxPhotoBytes, maxVideoBytes, persistAttachments, removeAttachments, managedAttachment, attachmentPath, previewPhotos, previewVideo }

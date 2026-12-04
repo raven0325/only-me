@@ -6,7 +6,8 @@
     "pages/memories/index",
     "pages/profile/index",
     "pages/letters/index",
-    "pages/footprints/index"
+    "pages/footprints/index",
+    "pages/backup/index"
   ],
   "window": {
     "navigationBarTitleText": "仅自己可见",
