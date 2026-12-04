@@ -7,17 +7,18 @@
     <view>小栖 · 栖于日常</view>
   </view>
 
-  <view class="card">
-    <view class="section-title">写一条动态</view>
+  <view id="entry-form" class="card">
+    <view class="section-title">{{editingId === null ? '写一条动态' : '编辑日记'}}</view>
     <textarea class="draft" value="{{draft}}" maxlength="2000" placeholder="今天有什么想记下来？" bindinput="updateDraft"></textarea>
     <view class="mood-label">今天的心情（可选）</view>
     <view class="moods">
       <button wx:for="{{moods}}" wx:key="*this" class="mood {{mood === item ? 'chosen' : ''}}" data-mood="{{item}}" bindtap="selectMood">{{item}}</button>
     </view>
-    <button class="choice save" bindtap="saveEntry">保存到本机</button>
+    <button class="choice save" bindtap="saveEntry">{{editingId === null ? '保存到本机' : '保存修改'}}</button>
+    <button wx:if="{{editingId !== null}}" class="choice" bindtap="cancelEdit">取消编辑</button>
     <view wx:if="{{message}}" class="message">{{message}}</view>
   </view>
 
   <view wx:if="{{entries.length}}" class="section-title">我的记录</view>
-  <template is="entry-list" data="{{entries: entries}}"/>
+  <template is="entry-list" data="{{entries: entries, manage: true, editingId: editingId}}"/>
 </view>

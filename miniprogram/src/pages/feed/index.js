@@ -1,16 +1,15 @@
 const { showTheme } = require('../../shared/theme')
 
 const { readEntries, writeEntries, localDateTime } = require('../../shared/entries')
+const emptyForm = { draft: '', mood: '', editingId: null, message: '' }
 const moods = ['平静', '开心', '期待', '低落', '焦虑', '疲惫']
 
 Page({
   data: {
     theme: 'forest',
-    draft: '',
+    ...emptyForm,
     moods,
-    mood: '',
-    entries: [],
-    message: ''
+    entries: []
   },
   onShow() {
     showTheme.call(this)
@@ -27,6 +26,40 @@ Page({
     const { mood } = event.currentTarget.dataset
     this.setData({ mood: this.data.mood === mood ? '' : mood })
   },
+  editEntry(event) {
+    if (this.data.draft.trim() || this.data.mood) {
+      wx.showToast({ title: '请先保存或清空当前草稿', icon: 'none' })
+      return
+    }
+    const id = event.currentTarget.dataset.id
+    const entry = this.data.entries.find(item => item.id === id)
+    if (!entry) return
+
+    this.setData({ editingId: id, draft: entry.text, mood: entry.mood || '', message: '' })
+    wx.pageScrollTo({ selector: '#entry-form' })
+  },
+  cancelEdit() {
+    this.setData(emptyForm)
+  },
+  deleteEntry(event) {
+    const id = event.currentTarget.dataset.id
+    wx.showModal({
+      title: '删除这条日记？',
+      content: '删除后无法恢复。',
+      confirmText: '删除',
+      success: result => {
+        if (!result.confirm) return
+
+        try {
+          const entries = readEntries().filter(entry => entry.id !== id)
+          writeEntries(entries)
+          this.setData({ entries })
+        } catch (error) {
+          wx.showToast({ title: '删除失败，请重试', icon: 'none' })
+        }
+      }
+    })
+  },
   saveEntry() {
     const text = this.data.draft.trim()
     if (!text) {
@@ -34,20 +67,30 @@ Page({
       return
     }
 
-    const now = new Date()
+    const { editingId, mood } = this.data
     let entries
     try {
       entries = readEntries()
-      let id = now.getTime()
-      while (entries.some(entry => entry.id === id)) id += 1
-      entries = [{ id, text, mood: this.data.mood, date: localDateTime(now) }, ...entries]
+      if (editingId === null) {
+        const now = new Date()
+        let id = now.getTime()
+        while (entries.some(entry => entry.id === id)) id += 1
+        entries = [{ id, text, mood, date: localDateTime(now) }, ...entries]
+      } else {
+        const index = entries.findIndex(entry => entry.id === editingId)
+        if (index === -1) {
+          this.setData({ message: '这条日记已不存在。' })
+          return
+        }
+        entries[index] = { ...entries[index], text, mood }
+      }
       writeEntries(entries)
     } catch (error) {
       this.setData({ message: '保存失败，草稿还在，请稍后重试。' })
       return
     }
 
-    this.setData({ entries, draft: '', mood: '', message: '' })
+    this.setData({ ...emptyForm, entries })
     wx.showToast({ title: '已保存到本机', icon: 'success' })
   }
 })

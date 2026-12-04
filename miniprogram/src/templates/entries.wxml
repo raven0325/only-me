@@ -2,5 +2,9 @@
   <view wx:for="{{entries}}" wx:key="id" class="card">
     <view class="entry-meta">{{item.date}}<text wx:if="{{item.mood}}"> · {{item.mood}}</text></view>
     <text class="entry-text" selectable="{{true}}">{{item.text}}</text>
+    <view wx:if="{{manage}}" class="entry-actions">
+      <button class="choice" size="mini" disabled="{{editingId !== null}}" data-id="{{item.id}}" bindtap="editEntry">编辑</button>
+      <button class="choice" size="mini" disabled="{{editingId !== null}}" data-id="{{item.id}}" bindtap="deleteEntry">删除</button>
+    </view>
   </view>
 </template>

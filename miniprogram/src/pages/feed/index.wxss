@@ -26,3 +26,6 @@
 .save { width: 100%; }
 .message { margin-top: 14rpx; }
 
+
+.entry-actions { display: flex; justify-content: flex-end; gap: 16rpx; }
+.entry-actions button { margin: 16rpx 0 0; }
