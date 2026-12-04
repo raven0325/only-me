@@ -1,13 +1,11 @@
 <template name="entry-list">
-  <view wx:for="{{entries}}" wx:key="id" class="card">
-    <view class="entry-meta">{{item.date}}<text wx:if="{{item.mood}}"> · {{item.mood}}</text></view>
-    <text class="entry-text" selectable="{{true}}">{{item.text}}</text>
-    <view wx:if="{{item.tags.length}}" class="entry-tags">
-      <text wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this" class="entry-tag">{{tag}}</text>
-    </view>
+  <view wx:for="{{entries}}" wx:for-item="entry" wx:key="id" class="card">
+    <view class="entry-meta">{{entry.date}}<text wx:if="{{entry.mood}}"> · {{entry.mood}}</text></view>
+    <text class="entry-text" selectable="{{true}}">{{entry.text}}</text>
+    <text wx:for="{{entry.tags}}" wx:for-item="tag" wx:key="*this" class="entry-tag">{{tag}}</text>
     <view wx:if="{{manage}}" class="entry-actions">
-      <button class="choice" size="mini" disabled="{{editingId !== null}}" data-id="{{item.id}}" bindtap="editEntry">编辑</button>
-      <button class="choice" size="mini" disabled="{{editingId !== null}}" data-id="{{item.id}}" bindtap="deleteEntry">删除</button>
+      <button class="choice" size="mini" disabled="{{editingId !== null}}" data-id="{{entry.id}}" bindtap="editEntry">编辑</button>
+      <button class="choice" size="mini" disabled="{{editingId !== null}}" data-id="{{entry.id}}" bindtap="deleteEntry">删除</button>
     </view>
   </view>
 </template>
