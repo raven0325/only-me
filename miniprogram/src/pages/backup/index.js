@@ -34,8 +34,8 @@ Page({
   exportBackup() {
     if (this.data.busy) return
     const { password, passwordAgain } = this.data
-    if (Array.from(password).length < 12 || password !== passwordAgain) {
-      this.setData({ message: '请设置至少 12 个字符的密码，两次输入须一致。' })
+    if (Array.from(password).length < 8 || password !== passwordAgain) {
+      this.setData({ message: '请设置至少 8 个字符的密码，两次输入须一致。' })
       return
     }
     wx.showModal({

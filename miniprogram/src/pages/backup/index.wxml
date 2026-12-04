@@ -2,7 +2,7 @@
   <view class="title">数据与备份</view>
   <view class="card">
     <view>为导出的日记设置密码。密码不会保存，请另行保管。</view>
-    <input class="backup-password" password="{{true}}" maxlength="128" placeholder="备份密码（至少 12 个字符）" disabled="{{busy}}" value="{{password}}" bindinput="updatePassword"/>
+    <input class="backup-password" password="{{true}}" maxlength="128" placeholder="备份密码（至少 8 个字符）" disabled="{{busy}}" value="{{password}}" bindinput="updatePassword"/>
     <input class="backup-password" password="{{true}}" maxlength="128" placeholder="再次输入密码" disabled="{{busy}}" value="{{passwordAgain}}" bindinput="updatePasswordAgain"/>
     <button class="choice" disabled="{{busy}}" bindtap="exportBackup">导出加密备份</button>
     <button class="choice" disabled="{{busy}}" bindtap="importBackup">从微信聊天选择备份或网页版文件</button>
