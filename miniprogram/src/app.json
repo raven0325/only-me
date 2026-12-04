@@ -8,7 +8,9 @@
     "pages/letters/index",
     "pages/footprints/index",
     "pages/backup/index",
-    "pages/vault/index"
+    "pages/vault/index",
+    "pages/poster/index",
+    "pages/cover/index"
   ],
   "window": {
     "navigationBarTitleText": "小栖手记",

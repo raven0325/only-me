@@ -15,5 +15,24 @@
     <template is="entry-list" data="{{entries: memory, playingVoice: playingVoice, voicePlaybackLabel: voicePlaybackLabel}}"/>
     <view wx:if="{{!hasMemory}}" class="card empty">写过的旧日记会出现在这里。</view>
     <button wx:if="{{canShuffle}}" class="choice" bindtap="shuffleMemory">再看一条</button>
+
+    <view class="card">
+      <button class="link-button review-link" bindtap="toggleAnnual">年度生活回顾 {{showAnnual ? '−' : '＋'}}</button>
+      <view wx:if="{{showAnnual}}">
+        <picker range="{{years}}" value="{{yearIndex}}" bindchange="changeYear"><view class="review-year">{{years[yearIndex]}} 年 ⌄</view></picker>
+        <view class="entry-meta">{{annual.entries}} 条日记 · {{annual.days}} 天有记录</view>
+        <view wx:for="{{annual.months}}" wx:key="month" class="review-month">
+          <text>{{item.month}} 月</text><progress percent="{{item.percent}}" stroke-width="3" activeColor="#927765"/><text>{{item.count}} 条</text>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{lifeTags.length > 0}}" class="card">
+      <view class="heading">生活标签</view>
+      <button wx:for="{{lifeTags}}" wx:key="tag" class="link-button option-tag" data-tag="{{item.tag}}" bindtap="openTagSearch"># {{item.tag}} · {{item.count}}</button>
+    </view>
+    <view class="memory-heading">最近 30 天</view>
+    <template is="entry-list" data="{{entries: recent, playingVoice: playingVoice, voicePlaybackLabel: voicePlaybackLabel}}"/>
+    <view wx:if="{{recentCount === 0}}" class="card empty">近 30 天还没有日记。</view>
+    <button wx:if="{{recentCount > recentShown}}" class="choice" bindtap="showMoreRecent">加载更多</button>
   </block>
 </view>

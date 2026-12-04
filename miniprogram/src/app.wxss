@@ -32,3 +32,9 @@ page { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
 .entry-photo { display: inline-block; width: 132rpx; height: 132rpx; margin: 14rpx 10rpx 0 0; border-radius: 4rpx; background: var(--soft); }
 .entry-actions { display: flex; justify-content: flex-end; gap: 28rpx; margin-top: 12rpx; }
 .entry-location { margin-top: 14rpx; }
+
+.entry-thought { margin-top: 18rpx; padding-left: 16rpx; border-left: 1px solid var(--line); }
+.entry-thought .entry-text { font-size: 26rpx; }
+.entry-actions { flex-wrap: wrap; gap: 18rpx; }
+.entry-actions .link-button { padding: 12rpx; min-width: 62rpx; min-height: 62rpx; }
+.entry-thought button { display: inline-block; margin: 0; }

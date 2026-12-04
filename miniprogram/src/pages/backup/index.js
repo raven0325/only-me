@@ -129,7 +129,7 @@ Page({
   confirmRestore(archive, web = false) {
     wx.showModal({
       title: web ? '迁移网页版备份？' : '恢复这份备份？',
-      content: '文件包含 ' + archive.entries.length + ' 条日记和 ' + archive.letters.length + ' 封未来信。已有记录会保留。' + (web ? ' 网页版收藏、置顶及补记暂不迁移。' : ''),
+      content: '文件包含 ' + archive.entries.length + ' 条日记和 ' + archive.letters.length + ' 封未来信。已有记录会保留。',
       confirmText: '合并恢复',
       success: ({ confirm }) => { if (confirm) this.restoreBackup(archive) },
       complete: () => this.setData({ busy: false })

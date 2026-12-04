@@ -60,3 +60,15 @@
 .composer-media button { margin: 0; }
 .composer-media .draft-photo { padding-right: 4rpx; }
 .location-box { padding-top: 12rpx; border-top: 1px solid var(--line); }
+.entry-time, .mood-settings-row, .suggested-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 12rpx; }
+.entry-time { color: var(--muted); margin: -2rpx 0 18rpx; font-size: 24rpx; }
+.entry-time picker, .mood-pick { padding: 5rpx 12rpx; border: 1px solid var(--line); border-radius: 5rpx; }
+.mood-symbol { margin-right: 5rpx; }
+.option-link { text-align: left; margin: 7rpx 0; }
+.mood-settings { margin-bottom: 16rpx; }
+.mood-settings-row { margin-top: 8rpx; }
+.mood-settings-row .choice, .mood-settings-row .mood-hex { margin: 0; }
+.mood-hex { width: 155rpx; }
+.suggested-tags { gap: 12rpx; margin-top: 10rpx; }
+.suggestion { font-size: 22rpx; }
+.place-input { margin-bottom: 12rpx; }

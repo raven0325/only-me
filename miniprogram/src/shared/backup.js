@@ -44,8 +44,21 @@ function archiveDiary(entry, budget) {
   const tags = entry.tags ?? []
   const photos = entry.photos ?? []
   if (!Array.isArray(tags) || tags.length > 8 ||
-      tags.some(tag => typeof tag !== 'string' || !tag.trim() || Array.from(tag).length > 16) ||
-      !Array.isArray(photos) || photos.length > maxPhotos) invalid()
+      tags.some(tag => typeof tag !== 'string' || !tag.trim() || Array.from(tag).length > 20) ||
+      !Array.isArray(photos) || photos.length + Number(Boolean(entry.video)) + Number(Boolean(entry.voice)) > maxPhotos) invalid()
+  const comments = entry.comments ?? []
+  if (!Array.isArray(comments) || comments.length > 100 ||
+      (entry.moodIcon != null && !safeText(entry.moodIcon, 8)) ||
+      (entry.moodColor && !/^#[0-9a-f]{6}$/i.test(entry.moodColor))) invalid()
+  const ids = new Set()
+  const safeComments = comments.map(comment => {
+    if (!comment || !Number.isSafeInteger(comment.id) || comment.id <= 0 || ids.has(comment.id) ||
+        !safeText(comment.text, 1000) || !comment.text.trim() ||
+        typeof comment.date !== 'string' || !/^\d{4}-\d{2}-\d{2} (?:[01]\d|2[0-3]):[0-5]\d$/.test(comment.date) ||
+        !dateIsValid(comment.date.slice(0, 10))) invalid()
+    ids.add(comment.id)
+    return { id: comment.id, text: comment.text, date: comment.date }
+  })
   let location = null
   if (entry.location != null) {
     const { latitude, longitude, system, name = '' } = entry.location
@@ -57,6 +70,7 @@ function archiveDiary(entry, budget) {
   }
   return {
     id: entry.id, date: entry.date, text: entry.text, mood: entry.mood || '', tags,
+    moodIcon: entry.moodIcon || '', moodColor: entry.moodColor || '', pin: entry.pin === true, star: entry.star === true, comments: safeComments,
     location,
     photos: photos.map(photo => archiveAttachment(photo, formats.photo, budget)),
     video: entry.video ? archiveAttachment(entry.video, formats.video, budget) : null,

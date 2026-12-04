@@ -12,4 +12,5 @@
 .calendar-day[disabled] { opacity: .33; }
 .calendar-day.is-today { outline: 1px solid var(--accent); outline-offset: -1px; }
 .calendar-day.is-selected { color: var(--accent-ink); background: var(--accent); font-weight: 650; }
-.calendar-dot { position: absolute; bottom: 7rpx; left: 50%; width: 7rpx; height: 7rpx; margin-left: -3rpx; border-radius: 50%; background: currentColor; }
+.calendar-dots { position: absolute; bottom: 6rpx; left: 0; right: 0; display: flex; justify-content: center; gap: 4rpx; }
+.calendar-dot { display: block; width: 7rpx; height: 7rpx; border-radius: 50%; background: currentColor; }

@@ -1,15 +1,15 @@
 <template name="entry-list">
   <view wx:for="{{entries}}" wx:for-item="entry" wx:key="id" class="card journal-card">
     <view class="journal-meta">
-      <text class="entry-meta">{{entry.date}}</text>
-      <text wx:if="{{entry.mood}}" class="entry-mood">{{entry.mood}}</text>
+      <text class="entry-meta">{{entry.date}} <text wx:if="{{entry.pin}}">· 置顶</text><text wx:if="{{entry.star}}"> · 已收藏</text></text>
+      <text wx:if="{{entry.mood}}" class="entry-mood"><text wx:if="{{entry.moodIcon}}" style="color:{{entry.moodColor}}">{{entry.moodIcon}}</text>{{entry.mood}}</text>
     </view>
     <text wx:if="{{entry.text}}" class="entry-text" selectable="{{true}}">{{entry.text}}</text>
     <view>
       <image wx:for="{{entry.photos}}" wx:for-item="photo" wx:key="*this" class="entry-photo" src="{{photo}}" mode="aspectFill" data-path="{{photo}}" data-paths="{{entry.photos}}" bindtap="previewPhotos"/>
     </view>
     <view>
-      <text wx:for="{{entry.tags}}" wx:for-item="tag" wx:key="*this" class="entry-tag"># {{tag}}</text>
+      <text wx:for="{{entry.tags}}" wx:for-item="tag" wx:key="*this" class="entry-tag" data-tag="{{tag}}" bindtap="openTagSearch"># {{tag}}</text>
     </view>
     <view wx:if="{{entry.video}}">
       <button class="choice" size="mini" data-path="{{entry.video}}" bindtap="previewVideo">播放视频</button>
@@ -18,9 +18,17 @@
       <button class="choice" size="mini" disabled="{{recording}}" data-path="{{entry.voice}}" bindtap="toggleVoice">{{playingVoice === entry.voice ? voicePlaybackLabel : '播放语音'}}</button>
     </view>
     <view wx:if="{{entry.location}}" class="entry-meta entry-location">{{entry.location.name || '已保存地点'}}</view>
-    <view wx:if="{{manage}}" class="entry-actions">
-      <button class="link-button" disabled="{{editingId !== null || choosingMedia || recording}}" data-id="{{entry.id}}" bindtap="editEntry">编辑</button>
-      <button class="link-button" disabled="{{editingId !== null || choosingMedia || recording}}" data-id="{{entry.id}}" bindtap="deleteEntry">删除</button>
+    <view wx:for="{{entry.comments}}" wx:for-item="comment" wx:key="id" class="entry-thought">
+      <view class="entry-meta">{{comment.date}}</view>
+      <text class="entry-text" selectable="{{true}}">{{comment.text}}</text>
+      <button wx:if="{{manage}}" class="link-button" data-id="{{entry.id}}" data-comment-id="{{comment.id}}" bindtap="deleteThought">删除追加想法</button>
     </view>
+    <view wx:if="{{manage}}" class="entry-actions">
+      <button class="link-button" disabled="{{editingId !== null || choosingMedia || recording}}" data-id="{{entry.id}}" bindtap="appendThought">追加想法</button>
+      <button class="link-button" disabled="{{editingId !== null || choosingMedia || recording}}" data-id="{{entry.id}}" data-flag="star" bindtap="toggleEntryFlag">{{entry.star ? '取消收藏' : '收藏'}}</button>
+      <button class="link-button" disabled="{{editingId !== null || choosingMedia || recording}}" data-id="{{entry.id}}" bindtap="editEntry">编辑</button>
+      <button class="link-button" disabled="{{editingId !== null || choosingMedia || recording}}" data-id="{{entry.id}}" bindtap="showEntryActions">更多</button>
+    </view>
+    <button wx:else class="link-button" data-id="{{entry.id}}" bindtap="openPoster">情绪海报</button>
   </view>
 </template>

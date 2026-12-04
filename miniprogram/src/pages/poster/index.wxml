@@ -1,0 +1,12 @@
+<view class="screen theme-{{theme}}">
+  <view class="title">情绪海报</view>
+  <view wx:if="{{error}}" class="note">{{error}}</view>
+  <block wx:else>
+    <view class="note">只把这条日记的文字、日期和心情放进海报。</view>
+    <canvas canvas-id="diary-poster" class="poster-preview" style="width:{{width}}px;height:{{height}}px"></canvas>
+    <view class="poster-styles">
+      <button wx:for="{{styles}}" wx:key="name" class="choice {{styleIndex === index ? 'poster-selected' : ''}}" size="mini" data-index="{{index}}" bindtap="selectStyle">{{item.name}}</button>
+    </view>
+    <button class="choice" disabled="{{!ready || busy}}" bindtap="sharePoster">分享或保存海报</button>
+  </block>
+</view>

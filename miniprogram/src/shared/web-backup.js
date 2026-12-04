@@ -34,7 +34,7 @@ function convertWebPost(post) {
   const entry = {
     id: post.id, date: localDateTime(new Date(post.time)), text: post.text, mood: post.mood || '',
     tags: [...new Set(String(post.tags || '').split(/[\s#，,、]+/).filter(Boolean))],
-    photos: []
+    moodIcon: post.moodIcon || '', moodColor: post.moodColor || '', pin: Boolean(post.pin), star: Boolean(post.star), photos: []
   }
   const attachments = post.attachments?.length ? post.attachments : post.media ? [{ media: post.media }] : []
   for (const attachment of attachments) {
@@ -52,6 +52,18 @@ function convertWebPost(post) {
     if (kind === 'photo') entry.photos.push(media)
     else if (entry[kind]) throw new Error('网页备份中一条日记包含多个视频或音频，未恢复任何记录。')
     else entry[kind] = media
+  }
+
+  if (post.comments != null) {
+    if (!Array.isArray(post.comments)) invalidWeb()
+    const used = new Set()
+    entry.comments = post.comments.map(comment => {
+      if (!comment || !Number.isFinite(comment.time) || !Number.isFinite(new Date(comment.time).getTime())) invalidWeb()
+      let id = Math.max(1, Math.floor(comment.time))
+      while (used.has(id)) id += 1
+      used.add(id)
+      return { id, date: localDateTime(new Date(comment.time)), text: comment.text }
+    })
   }
 
   if (post.place) {

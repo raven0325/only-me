@@ -13,11 +13,27 @@
     <view class="profile-stat"><text class="profile-number">{{dayCount}}</text><text>天有记录</text></view>
   </view>
 
+  <view wx:if="{{monthlyMoods.length > 0}}" class="card">
+    <view class="heading">本月情绪</view>
+    <view wx:for="{{monthlyMoods}}" wx:key="name" class="profile-mood">
+      <text>{{item.name}}</text>
+      <progress percent="{{item.percent}}" stroke-width="3" activeColor="#927765"/>
+      <text>{{item.count}} 条</text>
+    </view>
+  </view>
   <view class="card profile-links">
     <navigator class="profile-row" url="/pages/backup/index"><text>数据与备份</text><text class="profile-arrow">›</text></navigator>
     <navigator class="profile-row" url="/pages/vault/index"><text>文字保险库</text><text class="profile-arrow">›</text></navigator>
   </view>
 
+  <view class="card profile-links">
+    <navigator class="profile-row" url="/pages/cover/index"><text>遮挡内容</text><text class="profile-arrow">›</text></navigator>
+    <button class="link-button profile-storage" bindtap="toggleStorage">媒体存储空间 {{showStorage ? '−' : '＋'}}</button>
+    <view wx:if="{{showStorage}}">
+      <view wx:for="{{storageRows}}" wx:key="name" class="storage-row"><text>{{item.name}}</text><text>{{item.value}}</text></view>
+      <view wx:if="{{storageNote}}" class="entry-meta">{{storageNote}}</view>
+    </view>
+  </view>
   <view class="heading-row"><view class="heading">外观主题</view></view>
   <view class="theme-grid">
     <button wx:for="{{themes}}" wx:key="id" class="theme-tile {{theme === item.id ? 'is-active' : ''}}" data-id="{{item.id}}" bindtap="selectTheme">

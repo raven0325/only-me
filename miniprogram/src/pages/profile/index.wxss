@@ -19,3 +19,8 @@
 .theme-accent { flex: 1; }
 .theme-caption { display: flex; align-items: center; justify-content: space-between; gap: 6rpx; padding: 8rpx 0 0; font-size: 26rpx; line-height: 1.4; }
 .theme-current { color: var(--muted); font-size: 21rpx; }
+
+.profile-mood { display: grid; grid-template-columns: minmax(4em, max-content) 1fr 72rpx; align-items: center; gap: 12rpx; margin-top: 10rpx; color: var(--muted); font-size: 24rpx; }
+
+.profile-storage { display: block; width: 100%; text-align: left; color: var(--ink); min-height: 80rpx; border-top: 1px solid var(--line); font-size: 28rpx; }
+.storage-row { display: flex; justify-content: space-between; align-items: center; padding: 8rpx 0; color: var(--muted); font-size: 24rpx; }

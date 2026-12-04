@@ -2,3 +2,8 @@
 .memory-link { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; margin: 0; font-weight: 600; }
 .memory-arrow { color: var(--muted); font-size: 35rpx; line-height: 1; }
 .memory-heading { margin-top: 30rpx; font-family: var(--serif); font-size: 36rpx; font-weight: 400; }
+
+.review-link { font-family: var(--serif); font-size: 32rpx; color: var(--ink); text-align: left; width: 100%; }
+.review-year { margin: 12rpx 0; font-size: 28rpx; color: var(--accent); }
+.review-month { display: grid; grid-template-columns: 72rpx 1fr 72rpx; align-items: center; gap: 8rpx; padding: 5rpx 0; color: var(--muted); font-size: 23rpx; }
+.option-tag { display: inline-block; margin: 6rpx 20rpx 0 0; }

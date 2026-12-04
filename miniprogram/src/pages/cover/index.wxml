@@ -1,0 +1,5 @@
+<view class="screen cover-screen theme-{{theme}}">
+  <view class="title">私人空间</view>
+  <view class="note">日记内容已暂时遮挡。</view>
+  <button class="choice" bindtap="closeCover">返回日记</button>
+</view>
