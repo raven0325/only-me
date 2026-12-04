@@ -27,7 +27,7 @@ function persistAttachments(attachments, created) {
 
   return attachments.map(attachment => {
     if (!attachment.temporary) return attachment.path
-    const extension = attachment.path.match(/\.(?:jpe?g|png|webp|gif|heic|mp4|mov|m4v|webm|mp3)$/i)?.[0] || (attachment.voice ? '.mp3' : attachment.video ? '.mp4' : '.jpg')
+    const extension = attachment.path.match(/\.(?:jpe?g|png|webp|gif|heic|mp4|mov|m4v|webm|mp3|m4a|aac|wav|ogg)$/i)?.[0] || (attachment.voice ? '.mp3' : attachment.video ? '.mp4' : '.jpg')
     const destination = attachmentPath(fs, extension)
     created.push(destination)
     fs.copyFileSync(attachment.path, destination)

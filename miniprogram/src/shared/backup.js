@@ -8,7 +8,7 @@ const maxMediaBytes = 24 * 1024 * 1024
 const formats = {
   photo: { extension: /^\.(?:jpe?g|png|webp|gif|heic)$/i, max: maxPhotoBytes },
   video: { extension: /^\.(?:mp4|mov|m4v|webm)$/i, max: maxVideoBytes },
-  voice: { extension: /^\.mp3$/i, max: 1024 * 1024 }
+  voice: { extension: /^\.(?:mp3|m4a|aac|wav|ogg)$/i, max: maxPhotoBytes }
 }
 
 function invalid() {
@@ -46,12 +46,18 @@ function archiveDiary(entry, budget) {
   if (!Array.isArray(tags) || tags.length > 8 ||
       tags.some(tag => typeof tag !== 'string' || !tag.trim() || Array.from(tag).length > 16) ||
       !Array.isArray(photos) || photos.length > maxPhotos) invalid()
-  const location = entry.location ?? null
-  if (location && (!Number.isFinite(location.latitude) || Math.abs(location.latitude) > 90 ||
-      !Number.isFinite(location.longitude) || Math.abs(location.longitude) > 180)) invalid()
+  let location = null
+  if (entry.location != null) {
+    const { latitude, longitude, system, name = '' } = entry.location
+    const hasCoords = Number.isFinite(latitude) && Math.abs(latitude) <= 90 &&
+      Number.isFinite(longitude) && Math.abs(longitude) <= 180
+    if (!safeText(name, 100) || (!hasCoords && (!name.trim() || latitude != null || longitude != null)) ||
+        (system != null && system !== 'gcj02' && system !== 'wgs84')) invalid()
+    location = { ...(name ? { name } : {}), ...(hasCoords ? { latitude, longitude, ...(system ? { system } : {}) } : {}) }
+  }
   return {
     id: entry.id, date: entry.date, text: entry.text, mood: entry.mood || '', tags,
-    location: location ? { latitude: location.latitude, longitude: location.longitude } : null,
+    location,
     photos: photos.map(photo => archiveAttachment(photo, formats.photo, budget)),
     video: entry.video ? archiveAttachment(entry.video, formats.video, budget) : null,
     voice: entry.voice ? archiveAttachment(entry.voice, formats.voice, budget) : null
@@ -158,4 +164,4 @@ function mergeArchive(archive) {
   }
 }
 
-module.exports = { makeArchive, readBackupDocument, validateArchive, mergeArchive }
+module.exports = { archiveType, archiveVersion, makeArchive, readBackupDocument, validateArchive, mergeArchive }

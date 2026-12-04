@@ -2,6 +2,7 @@
   <view class="title">情绪足迹</view>
   <view wx:if="{{error}}" class="card">{{error}}</view>
   <map wx:elif="{{center}}" class="footprints-map" latitude="{{center.latitude}}" longitude="{{center.longitude}}" markers="{{markers}}" include-points="{{markers}}" scale="14"/>
-  <view wx:else class="card">给日记加上地点后，就能在这里查看足迹。</view>
-  <view wx:if="{{center}}" class="note">已保存 {{markers.length}} 条地点记录</view>
+  <view wx:elif="{{!extraPlaces.length}}" class="card">给日记加上地点后，就能在这里查看足迹。</view>
+  <view wx:if="{{center}}" class="note">地图标记 {{markers.length}} 条</view>
+  <view wx:for="{{extraPlaces}}" wx:key="id" class="card"><view>{{item.name}}</view><view class="entry-meta">{{item.date}} {{item.coordinates}}</view></view>
 </view>

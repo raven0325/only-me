@@ -2,6 +2,8 @@ const { showTheme } = require('../../shared/theme')
 const { makeArchive, readBackupDocument, validateArchive, mergeArchive } = require('../../shared/backup')
 const { encryptedType, maxEncryptedBytes, encryptArchive, decryptArchive } = require('../../shared/encrypted-backup')
 
+const { convertWebArchive, readWebEncryptedFile, openWebEncryptedBackup } = require('../../shared/web-backup')
+
 function isCancel(error) {
   return typeof error?.errMsg === 'string' && error.errMsg.includes('cancel')
 }
@@ -79,16 +81,24 @@ Page({
     this.encryptedSelection = null
     this.setData({ busy: true, message: '', selectedEncrypted: false, importPassword: '' })
     wx.chooseMessageFile({
-      count: 1, type: 'file', extension: ['json'],
+      count: 1, type: 'file', extension: ['json', 'ome'],
       success: ({ tempFiles }) => {
         try {
-          const file = readBackupDocument(tempFiles[0].path, maxEncryptedBytes)
-          if (file?.type === encryptedType) {
-            this.encryptedSelection = file
+          const { path, name = '' } = tempFiles[0]
+          if (/\.ome$/i.test(name || path)) {
+            this.encryptedSelection = { web: true, value: readWebEncryptedFile(path) }
             this.setData({ busy: false, selectedEncrypted: true })
             return
           }
-          this.confirmRestore(validateArchive(file))
+          const file = readBackupDocument(path, maxEncryptedBytes)
+          if (file?.type === encryptedType) {
+            this.encryptedSelection = { web: false, value: file }
+            this.setData({ busy: false, selectedEncrypted: true })
+            return
+          }
+          const web = Array.isArray(file) || Array.isArray(file?.posts)
+          const archive = web ? convertWebArchive(file) : validateArchive(file)
+          this.confirmRestore(archive, web)
         } catch (error) {
           this.setData({ busy: false, message: messageFor(error, '无法读取所选备份文件。') })
         }
@@ -105,19 +115,21 @@ Page({
     const password = this.data.importPassword
     this.setData({ busy: true, importPassword: '', message: '正在解密备份…' })
     try {
-      const archive = validateArchive(await decryptArchive(this.encryptedSelection, password))
+      const { web, value } = this.encryptedSelection
+      const archive = web ? await openWebEncryptedBackup(value, password) :
+        validateArchive(await decryptArchive(value, password))
       if (this.closed) return
       this.encryptedSelection = null
       this.setData({ selectedEncrypted: false, message: '' })
-      this.confirmRestore(archive)
+      this.confirmRestore(archive, web)
     } catch (error) {
       if (!this.closed) this.setData({ busy: false, message: messageFor(error, '无法解密备份。') })
     }
   },
-  confirmRestore(archive) {
+  confirmRestore(archive, web = false) {
     wx.showModal({
-      title: '恢复这份备份？',
-      content: '文件包含 ' + archive.entries.length + ' 条日记和 ' + archive.letters.length + ' 封未来信。已有记录会保留。',
+      title: web ? '迁移网页版备份？' : '恢复这份备份？',
+      content: '文件包含 ' + archive.entries.length + ' 条日记和 ' + archive.letters.length + ' 封未来信。已有记录会保留。' + (web ? ' 网页版收藏、置顶及补记暂不迁移。' : ''),
       confirmText: '合并恢复',
       success: ({ confirm }) => { if (confirm) this.restoreBackup(archive) },
       complete: () => this.setData({ busy: false })
