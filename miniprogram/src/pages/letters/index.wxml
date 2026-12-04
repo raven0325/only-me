@@ -1,0 +1,22 @@
+<view class="screen theme-{{theme}}">
+  <view class="title">写给未来的自己</view>
+  <view class="card">
+    <textarea class="letter-input" value="{{draft}}" maxlength="2000" placeholder="想对未来的自己说些什么？" bindinput="updateDraft"/>
+    <picker mode="date" start="{{earliestDate}}" value="{{openingDate}}" bindchange="selectDate">
+      <view class="letter-date">开启日期　{{openingDate}} ›</view>
+    </picker>
+    <button class="choice" bindtap="saveLetter">封存到本机</button>
+    <view wx:if="{{message}}" class="letter-message">{{message}}</view>
+  </view>
+  <view wx:if="{{pending.length}}" class="letter-heading">等待开启</view>
+  <view wx:for="{{pending}}" wx:key="id" class="card">
+    <view>{{item.openingDate}} 开启</view>
+    <button class="choice" size="mini" data-id="{{item.id}}" bindtap="deleteLetter">删除</button>
+  </view>
+  <view wx:if="{{available.length}}" class="letter-heading">可以开启</view>
+  <view wx:for="{{available}}" wx:key="id" class="card">
+    <view class="entry-meta">{{item.openingDate}} 起可以阅读</view>
+    <text class="entry-text" selectable="{{true}}">{{item.text}}</text>
+    <view><button class="choice" size="mini" data-id="{{item.id}}" bindtap="deleteLetter">删除</button></view>
+  </view>
+</view>

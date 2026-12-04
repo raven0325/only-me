@@ -1,6 +1,7 @@
 <import src="../../templates/entries.wxml"/>
 <view class="screen theme-{{theme}}">
   <view class="title">时光回忆</view>
+  <navigator class="card" url="/pages/letters/index">写给未来的自己 ›</navigator>
   <view wx:if="{{error}}" class="note">{{error}}</view>
   <block wx:else>
     <view class="memory-heading">往年今天</view>

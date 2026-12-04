@@ -4,7 +4,8 @@
     "pages/calendar/index",
     "pages/search/index",
     "pages/memories/index",
-    "pages/profile/index"
+    "pages/profile/index",
+    "pages/letters/index"
   ],
   "window": {
     "navigationBarTitleText": "仅自己可见",
