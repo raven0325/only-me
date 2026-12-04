@@ -9,6 +9,13 @@
     <image class="hero-avatar" src="/assets/xiaoqi-avatar.png" mode="aspectFill" aria-label="小栖，小熊猫"/>
   </view>
 
+  <navigator wx:if="{{!composerOpen}}" class="revisit-home" url="/pages/revisit/index" aria-label="一件事，写两次">
+    <view>
+      <view class="revisit-home-title">一件事，写两次</view>
+      <view class="revisit-home-note">{{dueRevisits ? dueRevisits + ' 件事可以回访' : '今天写下，七天后再看'}}</view>
+    </view>
+    <text class="revisit-home-arrow">›</text>
+  </navigator>
   <button wx:if="{{!composerOpen}}" class="primary compose-trigger" bindtap="openComposer">
     <text>{{draft || photos.length || video || voice ? '继续写日记' : '写一条日记'}}</text><text class="compose-plus">＋</text>
   </button>

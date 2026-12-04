@@ -1,0 +1,69 @@
+<view class="screen theme-{{theme}}">
+  <block wx:if="{{mode === 'list'}}">
+    <view class="title">一件事，写两次</view>
+    <view class="note">今天写下一件在意的事。七天后，再写一次，看看想法有没有变。</view>
+    <view wx:if="{{hasDue}}" class="revisit-group">
+      <view class="heading">可以回访</view>
+      <button wx:for="{{due}}" wx:key="id" class="revisit-row" data-id="{{item.id}}" bindtap="openRevisit">
+        <text>{{item.title}}</text><text class="entry-meta">写第二遍 ›</text>
+      </button>
+    </view>
+    <button class="primary revisit-start" bindtap="startFirst">写下第一遍</button>
+    <view wx:if="{{hasPending}}" class="revisit-group">
+      <view class="heading">等待回访</view>
+      <button wx:for="{{pending}}" wx:key="id" class="revisit-row" data-id="{{item.id}}" bindtap="openRevisit">
+        <text>{{item.title}}</text><text class="entry-meta">{{item.dueDate}}</text>
+      </button>
+    </view>
+    <view wx:if="{{hasCompleted}}" class="revisit-group">
+      <view class="heading">已完成</view>
+      <button wx:for="{{completed}}" wx:key="id" class="revisit-row" data-id="{{item.id}}" bindtap="openRevisit">
+        <text>{{item.title}}</text><text class="entry-meta">对照两次 ›</text>
+      </button>
+    </view>
+  </block>
+
+  <block wx:elif="{{mode === 'first'}}">
+    <view class="title">写下第一遍</view>
+    <view class="note">发生了什么？此刻最在意的是什么？</view>
+    <input class="revisit-input" maxlength="40" placeholder="给这件事起个名字" value="{{title}}" bindinput="updateTitle"/>
+    <textarea class="revisit-input revisit-body" maxlength="2000" placeholder="写下此刻的想法" value="{{first}}" bindinput="updateFirst"/>
+    <view class="entry-meta">回访日期：{{nextDate}}</view>
+    <button class="primary revisit-start" bindtap="saveFirst">保存，七天后再写</button>
+    <button class="link-button revisit-back" bindtap="backToList">返回回访列表</button>
+  </block>
+
+  <block wx:elif="{{mode === 'pending'}}">
+    <view class="title">{{selected.title}}</view>
+    <view class="note">{{selected.dueDate}} 可以回来写第二遍。</view>
+    <button class="choice" bindtap="backToList">返回回访列表</button>
+    <button class="link-button revisit-back" data-id="{{selected.id}}" bindtap="confirmDelete">删除这次回访</button>
+  </block>
+
+  <block wx:elif="{{mode === 'second'}}">
+    <view class="title">{{selected.title}}</view>
+    <view class="note">现在再想起这件事，你最在意的是什么？</view>
+    <textarea class="revisit-input revisit-body" maxlength="2000" placeholder="先写下现在的想法" value="{{reply}}" bindinput="updateReply"/>
+    <view class="entry-meta">保存后可以对照两次记录。</view>
+    <button class="primary revisit-start" bindtap="saveSecond">保存并对照</button>
+    <button class="link-button revisit-back" bindtap="backToList">返回回访列表</button>
+  </block>
+
+  <block wx:else>
+    <view class="title">{{comparison.title}}</view>
+    <view class="revisit-comparison">
+      <view class="heading">当时</view>
+      <view class="entry-meta">{{comparison.createdDate}}</view>
+      <text class="entry-text" selectable="{{true}}">{{comparison.firstText}}</text>
+    </view>
+    <view class="revisit-comparison">
+      <view class="heading">现在</view>
+      <view class="entry-meta">{{comparison.reviewedDate}}</view>
+      <text class="entry-text" selectable="{{true}}">{{comparison.secondText}}</text>
+    </view>
+    <button class="choice" bindtap="backToList">返回回访列表</button>
+    <button class="link-button revisit-back" data-id="{{comparison.id}}" bindtap="confirmDelete">删除这次回访</button>
+  </block>
+
+  <view wx:if="{{message}}" class="note revisit-message">{{message}}</view>
+</view>

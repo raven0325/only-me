@@ -10,7 +10,8 @@
     "pages/backup/index",
     "pages/vault/index",
     "pages/poster/index",
-    "pages/cover/index"
+    "pages/cover/index",
+    "pages/revisit/index"
   ],
   "window": {
     "navigationBarTitleText": "小栖手记",

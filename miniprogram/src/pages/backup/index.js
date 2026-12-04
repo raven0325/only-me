@@ -129,7 +129,7 @@ Page({
   confirmRestore(archive, web = false) {
     wx.showModal({
       title: web ? '迁移网页版备份？' : '恢复这份备份？',
-      content: '文件包含 ' + archive.entries.length + ' 条日记和 ' + archive.letters.length + ' 封未来信。已有记录会保留。',
+      content: '文件包含 ' + archive.entries.length + ' 条日记和 ' + archive.letters.length + ' 封未来信、' + archive.revisits.length + ' 次回访。已有记录会保留。',
       confirmText: '合并恢复',
       success: ({ confirm }) => { if (confirm) this.restoreBackup(archive) },
       complete: () => this.setData({ busy: false })
@@ -138,8 +138,10 @@ Page({
   restoreBackup(archive) {
     try {
       const result = mergeArchive(archive)
-      const summary = '恢复日记 ' + result.entries + ' 条、未来信 ' + result.letters + ' 封；跳过已有或重复记录 ' + result.skipped + ' 条。'
-      this.setData({ message: result.letterError ? summary + ' 部分未来信未恢复，可以再次导入同一文件。' : summary })
+      const summary = '恢复日记 ' + result.entries + ' 条、未来信 ' + result.letters +
+        ' 封、回访 ' + result.revisits + ' 次；跳过已有或重复记录 ' + result.skipped + ' 条。'
+      const incomplete = result.letterError || result.revisitError
+      this.setData({ message: incomplete ? summary + ' 部分记录未恢复，可再次导入同一文件。' : summary })
     } catch (error) {
       this.setData({ message: messageFor(error, '无法恢复备份，请确认本机空间后重试。') })
     }

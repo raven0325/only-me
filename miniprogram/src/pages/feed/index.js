@@ -5,6 +5,7 @@ const { maxPhotos, maxPhotoBytes, maxVideoBytes, persistAttachments, removeAttac
 const { startRecording, stopRecording, stopVoice, toggleVoice } = require('../../shared/voice')
 const liveLocation = require('../../shared/location')
 const { openPoster, standardMoods, splitTags, moodCatalog, rankedEntries, suggestedTags, openTagSearch } = require('../../shared/diary')
+const { readRevisits, todayKey, revisitStatus } = require('../../shared/revisits')
 const emptyForm = {
   draft: '', tagInput: '', photos: [], video: null, voice: null, location: null, locationName: '',
   recordDate: '', recordTime: '', mood: '', moodIcon: '', moodColor: '',
@@ -20,7 +21,7 @@ Page({
     theme: 'forest',
     ...emptyForm,
     moods: standardMoods, moodSymbols, maxPhotos, composerOpen: false, choosingMedia: false, recording: '', playingVoice: '',
-    locationStatus: 'off', livePosition: null, positionLabel: '', todayLabel: '',
+    locationStatus: 'off', livePosition: null, positionLabel: '', todayLabel: '', dueRevisits: 0,
     entries: [], visibleEntries: [], hasEntries: false, favoritesOnly: false, shown: batchSize, hasMore: false, tagSuggestions: []
   },
   onShow() {
@@ -28,6 +29,13 @@ Page({
     const date = new Date()
     const weekdays = ['日', '一', '二', '三', '四', '五', '六']
     this.setData({ todayLabel: date.getMonth() + 1 + '月' + date.getDate() + '日　周' + weekdays[date.getDay()] })
+    try {
+      const today = todayKey(date)
+      const dueRevisits = readRevisits().filter(record => revisitStatus(record, today) === 'due').length
+      this.setData({ dueRevisits })
+    } catch (error) {
+      this.setData({ dueRevisits: 0 })
+    }
     this.unsubscribeLocation = liveLocation.subscribe(({ status, current }) => {
       const positionLabel = current ? current.latitude.toFixed(4) + ', ' + current.longitude.toFixed(4) : ''
       this.setData({ locationStatus: status, livePosition: current, positionLabel })

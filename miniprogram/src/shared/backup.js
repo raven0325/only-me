@@ -1,6 +1,8 @@
 const { readEntries, writeEntries, readLetters, writeLetters } = require('./entries')
 const { managedAttachment, attachmentPath, removeAttachments, maxPhotos, maxPhotoBytes, maxVideoBytes } = require('./photos')
 
+const { readRevisits, writeRevisits, normalizeRevisit } = require('./revisits')
+
 const archiveType = 'only-me-mini-backup'
 const archiveVersion = 1
 const maxArchiveBytes = 36 * 1024 * 1024
@@ -90,7 +92,9 @@ function validateArchive(data) {
     const { id, text, openingDate } = letter
     return { id, text, openingDate }
   })
-  return { entries, letters }
+  const sourceRevisits = data.revisits ?? []
+  if (!Array.isArray(sourceRevisits)) invalid()
+  return { entries, letters, revisits: sourceRevisits.map(normalizeRevisit) }
 }
 
 function makeArchive() {
@@ -115,7 +119,7 @@ function makeArchive() {
     video: encode(entry.video, formats.video),
     voice: encode(entry.voice, formats.voice)
   }))
-  const archive = { type: archiveType, version: archiveVersion, ...validateArchive({ type: archiveType, version: archiveVersion, entries, letters: readLetters() }) }
+  const archive = { type: archiveType, version: archiveVersion, ...validateArchive({ type: archiveType, version: archiveVersion, entries, letters: readLetters(), revisits: readRevisits() }) }
   return JSON.stringify(archive)
 }
 
@@ -143,6 +147,9 @@ function newRecords(existing, incoming) {
 function mergeArchive(archive) {
   const existingEntries = readEntries()
   const existingLetters = readLetters()
+  const incomingRevisits = archive.revisits || []
+  const existingRevisits = incomingRevisits.length ? readRevisits() : []
+  const newRevisits = newRecords(existingRevisits, incomingRevisits)
   const newEntries = newRecords(existingEntries, archive.entries)
   const newLetters = newRecords(existingLetters, archive.letters)
   const created = []
@@ -171,10 +178,18 @@ function mergeArchive(archive) {
   } catch (error) {
     letterError = true
   }
+  let revisitError = false
+  try {
+    if (newRevisits.length) writeRevisits([...existingRevisits, ...newRevisits].sort((a, b) => b.id - a.id))
+  } catch (error) {
+    revisitError = true
+  }
   return {
     entries: newEntries.length, letters: letterError ? 0 : newLetters.length,
-    skipped: archive.entries.length + archive.letters.length - newEntries.length - newLetters.length,
-    letterError
+    revisits: revisitError ? 0 : newRevisits.length,
+    skipped: archive.entries.length + archive.letters.length + incomingRevisits.length -
+      newEntries.length - newLetters.length - newRevisits.length,
+    letterError, revisitError
   }
 }
 
