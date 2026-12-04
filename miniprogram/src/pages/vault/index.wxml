@@ -1,0 +1,31 @@
+<view class="screen theme-{{theme}}">
+  <view class="title">文字保险库</view>
+  <view wx:if="{{!unlocked}}" class="card">
+    <view wx:if="{{!exists}}">单独加密保存私密笔记。忘记密码无法找回。普通日记仍在原处。</view>
+    <input class="vault-field" password="{{true}}" maxlength="128" placeholder="{{exists || importing ? '输入保险库密码' : '设置密码（至少 12 个字符）'}}" value="{{password}}" disabled="{{working}}" bindinput="updatePassword"/>
+    <input wx:if="{{!(exists || importing)}}" class="vault-field" password="{{true}}" maxlength="128" placeholder="再次输入密码" value="{{passwordAgain}}" disabled="{{working}}" bindinput="updatePasswordAgain"/>
+    <button class="choice" disabled="{{working}}" bindtap="unlockVault">{{exists ? '解锁' : importing ? '验证密码并恢复' : '创建保险库'}}</button>
+    <button wx:if="{{importing}}" class="choice" disabled="{{working}}" bindtap="cancelVaultImport">取消恢复</button>
+    <button wx:elif="{{!exists}}" class="choice" disabled="{{working}}" bindtap="chooseVaultBackup">恢复保险库文件</button>
+  </view>
+  <block wx:else>
+    <view class="vault-actions">
+      <button class="choice" size="mini" bindtap="lockVault">立即锁定</button>
+      <button class="choice" size="mini" disabled="{{working}}" bindtap="exportVaultBackup">导出加密保险库</button>
+    </view>
+    <view id="vault-editor" class="card">
+      <textarea class="vault-field vault-note" maxlength="2000" placeholder="写一条私密笔记" value="{{draft}}" disabled="{{working}}" bindinput="updateDraft"/>
+      <button class="choice" disabled="{{working}}" bindtap="saveNote">{{editingId === null ? '加密保存' : '保存修改'}}</button>
+      <button wx:if="{{editingId !== null || draft}}" class="choice" disabled="{{working}}" bindtap="cancelNote">取消</button>
+    </view>
+    <view wx:for="{{notes}}" wx:key="id" class="card">
+      <view class="entry-meta">{{item.date}}</view>
+      <text class="entry-text" selectable="{{true}}">{{item.text}}</text>
+      <view class="vault-actions">
+        <button class="choice" size="mini" disabled="{{working || editingId !== null}}" data-id="{{item.id}}" bindtap="editNote">编辑</button>
+        <button class="choice" size="mini" disabled="{{working || editingId !== null}}" data-id="{{item.id}}" bindtap="deleteNote">删除</button>
+      </view>
+    </view>
+  </block>
+  <view wx:if="{{message}}" class="note">{{message}}</view>
+</view>

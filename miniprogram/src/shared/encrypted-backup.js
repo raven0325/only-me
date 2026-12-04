@@ -12,7 +12,7 @@ function passwordBytes(password) {
   return Uint8Array.from(parts, part => part.length === 3 ? parseInt(part.slice(1), 16) : part.charCodeAt(0))
 }
 
-const associatedData = passwordBytes(encryptedType + '/v1')
+function associatedData(type) { return passwordBytes(type + '/v1') }
 
 function deriveKey(password, salt) {
   const bytes = passwordBytes(password)
@@ -69,7 +69,7 @@ function stringFromAscii(bytes) {
   return parts.join('')
 }
 
-async function encryptArchive(json, password) {
+async function encryptArchive(json, password, type = encryptedType) {
   const plain = asciiFromJson(json)
   let key
   try {
@@ -77,9 +77,9 @@ async function encryptArchive(json, password) {
     const salt = random.subarray(0, 16)
     const nonce = random.subarray(16)
     key = await deriveKey(password, salt)
-    const ciphertext = xchacha20poly1305(key, nonce, associatedData).encrypt(plain)
+    const ciphertext = xchacha20poly1305(key, nonce, associatedData(type)).encrypt(plain)
     return JSON.stringify({
-      type: encryptedType, version, salt: toBase64(salt), nonce: toBase64(nonce), ciphertext: toBase64(ciphertext)
+      type, version, salt: toBase64(salt), nonce: toBase64(nonce), ciphertext: toBase64(ciphertext)
     })
   } finally {
     key?.fill(0)
@@ -87,8 +87,8 @@ async function encryptArchive(json, password) {
   }
 }
 
-async function decryptArchive(envelope, password) {
-  if (envelope.version !== version) throw new Error('不支持这个加密备份版本。')
+async function decryptArchive(envelope, password, type = encryptedType) {
+  if (envelope?.type !== type || envelope.version !== version) throw new Error('不支持这个加密备份版本。')
   const salt = fromBase64(envelope.salt, 24)
   const nonce = fromBase64(envelope.nonce, 32)
   const ciphertext = fromBase64(envelope.ciphertext, maxEncryptedBytes)
@@ -98,7 +98,7 @@ async function decryptArchive(envelope, password) {
   const key = await deriveKey(password, salt)
   let plain
   try {
-    plain = xchacha20poly1305(key, nonce, associatedData).decrypt(ciphertext)
+    plain = xchacha20poly1305(key, nonce, associatedData(type)).decrypt(ciphertext)
     return JSON.parse(stringFromAscii(plain))
   } catch (error) {
     throw new Error('密码不正确，或备份文件已损坏。')
