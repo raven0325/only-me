@@ -99,16 +99,16 @@ function makeArchive() {
   return JSON.stringify(archive)
 }
 
-function openArchive(file) {
+function readBackupDocument(file, sizeLimit = maxArchiveBytes) {
   const fs = wx.getFileSystemManager()
-  if (fs.statSync(file).size > maxArchiveBytes) throw new Error('备份文件超过 36 MB。')
+  if (fs.statSync(file).size > sizeLimit) throw new Error('备份文件过大，无法读取。')
   let parsed
   try {
     parsed = JSON.parse(fs.readFileSync(file, 'utf8'))
   } catch (error) {
     invalid()
   }
-  return validateArchive(parsed)
+  return parsed
 }
 
 function newRecords(existing, incoming) {
@@ -158,4 +158,4 @@ function mergeArchive(archive) {
   }
 }
 
-module.exports = { makeArchive, openArchive, mergeArchive, maxArchiveBytes }
+module.exports = { makeArchive, readBackupDocument, validateArchive, mergeArchive }
