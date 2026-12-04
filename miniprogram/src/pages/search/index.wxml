@@ -1,4 +1,11 @@
+<import src="../../templates/entries.wxml"/>
 <view class="screen theme-{{theme}}">
   <view class="title">搜索记录</view>
-  <view class="card">记录功能开放后，可按关键词、心情和标签查找。</view>
+  <view class="card">
+    <input maxlength="120" placeholder="输入关键词或心情" value="{{query}}" bindinput="updateQuery" confirm-type="search"/>
+    <button wx:if="{{query}}" class="choice" size="mini" bindtap="clearQuery">清空</button>
+  </view>
+  <view wx:if="{{error}}" class="note">{{error}}</view>
+  <view wx:elif="{{showEmpty}}" class="note">没有找到相关记录。</view>
+  <template is="entry-list" data="{{entries: entries}}"/>
 </view>

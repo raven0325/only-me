@@ -1,4 +1,10 @@
+<import src="../../templates/entries.wxml"/>
 <view class="screen theme-{{theme}}">
   <view class="title">情绪日历</view>
-  <view class="card">记录功能开放后，可按日期查看心情。</view>
+  <picker mode="date" value="{{date}}" end="{{today}}" bindchange="selectDate">
+    <view class="card">选择日期　{{date}} ›</view>
+  </picker>
+  <view wx:if="{{error}}" class="note">{{error}}</view>
+  <view wx:elif="{{!entries.length}}" class="note">这一天还没有记录。</view>
+  <template is="entry-list" data="{{entries: entries}}"/>
 </view>

@@ -1,0 +1,6 @@
+<template name="entry-list">
+  <view wx:for="{{entries}}" wx:key="id" class="card">
+    <view class="entry-meta">{{item.date}}<text wx:if="{{item.mood}}"> · {{item.mood}}</text></view>
+    <text class="entry-text" selectable="{{true}}">{{item.text}}</text>
+  </view>
+</template>

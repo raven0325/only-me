@@ -1,19 +1,7 @@
 const { showTheme } = require('../../shared/theme')
 
-const storageKey = 'only-me-mp:entries'
+const { readEntries, writeEntries, localDateTime } = require('../../shared/entries')
 const moods = ['平静', '开心', '期待', '低落', '焦虑', '疲惫']
-
-function readEntries() {
-  const value = wx.getStorageSync(storageKey)
-  if (value === '') return []
-  if (!Array.isArray(value)) throw new Error('Invalid entries storage')
-  return value
-}
-
-function localDateTime(date) {
-  const pad = value => String(value).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
-}
 
 Page({
   data: {
@@ -53,7 +41,7 @@ Page({
       let id = now.getTime()
       while (entries.some(entry => entry.id === id)) id += 1
       entries = [{ id, text, mood: this.data.mood, date: localDateTime(now) }, ...entries]
-      wx.setStorageSync(storageKey, entries)
+      writeEntries(entries)
     } catch (error) {
       this.setData({ message: '保存失败，草稿还在，请稍后重试。' })
       return
@@ -63,3 +51,4 @@ Page({
     wx.showToast({ title: '已保存到本机', icon: 'success' })
   }
 })
+

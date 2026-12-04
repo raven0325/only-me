@@ -1,3 +1,4 @@
+<import src="../../templates/entries.wxml"/>
 <view class="screen theme-{{theme}}">
   <view class="title">我的世界</view>
   <view class="note">生活不必被围观，情绪不必被解释。</view>
@@ -18,8 +19,5 @@
   </view>
 
   <view wx:if="{{entries.length}}" class="section-title">我的记录</view>
-  <view wx:for="{{entries}}" wx:key="id" class="card">
-    <view class="entry-meta">{{item.date}}<text wx:if="{{item.mood}}"> · {{item.mood}}</text></view>
-    <text class="entry-text" selectable>{{item.text}}</text>
-  </view>
+  <template is="entry-list" data="{{entries: entries}}"/>
 </view>
