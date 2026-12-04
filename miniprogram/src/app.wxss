@@ -1,18 +1,26 @@
 @import "styles/themes.wxss";
 
 page { font-family: -apple-system, "PingFang SC", sans-serif; }
-.screen { box-sizing: border-box; min-height: 100vh; padding: 44rpx 36rpx; background: var(--bg); color: var(--ink); }
-.title { margin-bottom: 16rpx; font-size: 58rpx; font-weight: 600; }
-.note { margin-bottom: 28rpx; color: var(--muted); line-height: 1.65; }
-.card { padding: 32rpx; margin: 24rpx 0; border: 1px solid var(--line); border-radius: 36rpx; background: var(--paper); line-height: 1.65; }
-.brand { display: flex; align-items: center; gap: 24rpx; background: var(--soft); }
-.avatar { flex: none; width: 112rpx; height: 112rpx; border-radius: 50%; background: var(--paper); text-align: center; line-height: 112rpx; font-size: 28rpx; }
-.choice { margin-top: 16rpx; background: var(--soft); color: var(--ink); }
-.choice.active { outline: 2px solid var(--ink); }
+.screen { box-sizing: border-box; min-height: 100vh; padding: 42rpx 34rpx 72rpx; background: var(--bg); color: var(--ink); }
+.title { margin: 0 0 18rpx; font-size: 54rpx; line-height: 1.2; font-weight: 650; letter-spacing: 1rpx; }
+.note { margin-bottom: 24rpx; color: var(--muted); font-size: 27rpx; line-height: 1.62; }
+.card { box-sizing: border-box; padding: 28rpx; margin: 20rpx 0; border: 1px solid var(--line); border-radius: 30rpx; background: var(--paper); line-height: 1.6; }
+.heading-row { display: flex; align-items: center; justify-content: space-between; gap: 18rpx; margin-top: 34rpx; }
+.heading { font-size: 34rpx; font-weight: 650; }
+.link-button { margin: 0; padding: 8rpx 0; color: var(--muted); background: transparent; font-size: 24rpx; line-height: 1.4; }
+.link-button::after, .primary::after, .choice::after { border: 0; }
+.choice { margin-top: 14rpx; border-radius: 16rpx; background: var(--soft); color: var(--ink); }
+.primary { box-sizing: border-box; margin: 0; padding: 0 28rpx; min-height: 86rpx; border-radius: 22rpx; background: var(--accent); color: var(--accent-ink); font-size: 30rpx; font-weight: 600; line-height: 86rpx; }
+.primary[disabled] { opacity: .6; }
+.empty { padding: 32rpx 26rpx; color: var(--muted); font-size: 27rpx; }
 
-.entry-meta { margin-bottom: 10rpx; color: var(--muted); font-size: 26rpx; }
-.entry-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-
+.journal-card { position: relative; padding-left: 34rpx; overflow: hidden; }
+.journal-card::before { content: ''; position: absolute; top: 20rpx; bottom: 20rpx; left: 0; width: 5rpx; border-radius: 4rpx; background: var(--accent); opacity: .65; }
+.journal-meta { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; margin-bottom: 16rpx; }
+.entry-meta { color: var(--muted); font-size: 24rpx; }
+.entry-mood { padding: 3rpx 15rpx; border-radius: 999rpx; background: var(--soft); color: var(--ink); font-size: 24rpx; }
+.entry-text { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 30rpx; line-height: 1.7; }
 .entry-tag { display: inline-block; margin: 12rpx 10rpx 0 0; padding: 2rpx 16rpx; border-radius: 999rpx; background: var(--soft); font-size: 24rpx; }
-
 .entry-photo { display: inline-block; width: 132rpx; height: 132rpx; margin: 12rpx 10rpx 0 0; border-radius: 16rpx; background: var(--soft); }
+.entry-actions { display: flex; justify-content: flex-end; gap: 26rpx; padding-top: 15rpx; margin-top: 16rpx; border-top: 1px solid var(--line); }
+.entry-location { margin-top: 14rpx; }

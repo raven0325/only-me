@@ -1,14 +1,16 @@
 <import src="../../templates/entries.wxml"/>
 <view class="screen theme-{{theme}}">
   <view class="title">搜索记录</view>
-  <view class="card">
-    <input maxlength="120" placeholder="输入关键词或心情" value="{{query}}" bindinput="updateQuery" confirm-type="search"/>
-    <picker wx:if="{{tagOptions.length > 1}}" range="{{tagOptions}}" value="{{tagIndex}}" bindchange="selectTag">
+  <view class="card search-card">
+    <input class="search-input" maxlength="120" placeholder="输入关键词或心情" value="{{query}}" bindinput="updateQuery" confirm-type="search"/>
+    <view class="search-actions">
+      <picker wx:if="{{tagOptions.length > 1}}" range="{{tagOptions}}" value="{{tagIndex}}" bindchange="selectTag">
       <view class="choice tag-filter">标签：{{tagOptions[tagIndex]}} ›</view>
-    </picker>
-    <button wx:if="{{query || tag}}" class="choice" size="mini" bindtap="clearFilters">清空筛选</button>
+      </picker>
+      <button wx:if="{{query || tag}}" class="link-button" bindtap="clearFilters">清空筛选</button>
+    </view>
   </view>
   <view wx:if="{{error}}" class="note">{{error}}</view>
-  <view wx:elif="{{showEmpty}}" class="note">没有找到相关记录。</view>
+  <view wx:elif="{{showEmpty}}" class="card empty">没有找到相关记录。</view>
   <template is="entry-list" data="{{entries: entries, playingVoice: playingVoice, voicePlaybackLabel: voicePlaybackLabel}}"/>
 </view>

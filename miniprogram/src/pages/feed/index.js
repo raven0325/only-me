@@ -11,9 +11,9 @@ Page({
   data: {
     theme: 'forest',
     ...emptyForm,
-    moods, maxPhotos, choosingMedia: false, recording: '', playingVoice: '',
+    moods, maxPhotos, composerOpen: false, choosingMedia: false, recording: '', playingVoice: '',
     locationStatus: 'off', livePosition: null, positionLabel: '',
-    entries: []
+    entries: [], hasEntries: false
   },
   onShow() {
     showTheme.call(this)
@@ -22,7 +22,8 @@ Page({
       this.setData({ locationStatus: status, livePosition: current, positionLabel })
     })
     try {
-      this.setData({ entries: readEntries(), message: '' })
+      const entries = readEntries()
+      this.setData({ entries, hasEntries: Boolean(entries.length), message: '' })
     } catch (error) {
       this.setData({ message: '暂时无法读取本机记录，请稍后重试。' })
     }
@@ -60,6 +61,18 @@ Page({
     this.setData({ voice: null })
   },
   toggleVoice,
+  openComposer() {
+    this.setData({ composerOpen: true }, () => wx.pageScrollTo({ selector: '#entry-form', offsetTop: -12 }))
+  },
+  closeComposer() {
+    if (this.data.recording || this.data.choosingMedia) return
+    stopVoice.call(this)
+    if (this.data.editingId !== null) {
+      this.cancelEdit()
+    } else {
+      this.setData({ composerOpen: false })
+    }
+  },
   updateDraft(event) {
     this.setData({ draft: event.detail.value, message: '' })
   },
@@ -139,11 +152,10 @@ Page({
     const entry = this.data.entries.find(item => item.id === id)
     if (!entry) return
 
-    this.setData({ editingId: id, draft: entry.text, mood: entry.mood || '', tagInput: (entry.tags || []).join('，'), photos: (entry.photos || []).map(path => ({ path, temporary: false })), video: entry.video ? { path: entry.video, temporary: false, video: true } : null, voice: entry.voice ? { path: entry.voice, temporary: false, voice: true } : null, location: entry.location || null, message: '' })
-    wx.pageScrollTo({ selector: '#entry-form' })
+    this.setData({ composerOpen: true, editingId: id, draft: entry.text, mood: entry.mood || '', tagInput: (entry.tags || []).join('，'), photos: (entry.photos || []).map(path => ({ path, temporary: false })), video: entry.video ? { path: entry.video, temporary: false, video: true } : null, voice: entry.voice ? { path: entry.voice, temporary: false, voice: true } : null, location: entry.location || null, message: '' }, () => wx.pageScrollTo({ selector: '#entry-form', offsetTop: -12 }))
   },
   cancelEdit() {
-    this.setData(emptyForm)
+    this.setData({ ...emptyForm, composerOpen: false })
   },
   deleteEntry(event) {
     const id = event.currentTarget.dataset.id
@@ -160,7 +172,7 @@ Page({
           const entries = records.filter(entry => entry.id !== id)
           writeEntries(entries)
           removeAttachments([...(removed?.photos || []), ...(removed?.video ? [removed.video] : []), ...(removed?.voice ? [removed.voice] : [])])
-          this.setData({ entries })
+          this.setData({ entries, hasEntries: Boolean(entries.length) })
         } catch (error) {
           wx.showToast({ title: '删除失败，请重试', icon: 'none' })
         }
@@ -217,7 +229,7 @@ Page({
 
     stopVoice.call(this)
     removeAttachments(removedAttachments)
-    this.setData({ ...emptyForm, entries })
+    this.setData({ ...emptyForm, entries, hasEntries: true, composerOpen: false })
     wx.showToast({ title: '已保存到本机', icon: 'success' })
   }
 })

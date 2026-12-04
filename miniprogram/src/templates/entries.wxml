@@ -1,19 +1,26 @@
 <template name="entry-list">
-  <view wx:for="{{entries}}" wx:for-item="entry" wx:key="id" class="card">
-    <view class="entry-meta">{{entry.date}}<text wx:if="{{entry.mood}}"> · {{entry.mood}}</text></view>
-    <text class="entry-text" selectable="{{true}}">{{entry.text}}</text>
-    <text wx:for="{{entry.tags}}" wx:for-item="tag" wx:key="*this" class="entry-tag">{{tag}}</text>
-    <image wx:for="{{entry.photos}}" wx:for-item="photo" wx:key="*this" class="entry-photo" src="{{photo}}" mode="aspectFill" data-path="{{photo}}" data-paths="{{entry.photos}}" bindtap="previewPhotos"/>
+  <view wx:for="{{entries}}" wx:for-item="entry" wx:key="id" class="card journal-card">
+    <view class="journal-meta">
+      <text class="entry-meta">{{entry.date}}</text>
+      <text wx:if="{{entry.mood}}" class="entry-mood">{{entry.mood}}</text>
+    </view>
+    <text wx:if="{{entry.text}}" class="entry-text" selectable="{{true}}">{{entry.text}}</text>
+    <view>
+      <image wx:for="{{entry.photos}}" wx:for-item="photo" wx:key="*this" class="entry-photo" src="{{photo}}" mode="aspectFill" data-path="{{photo}}" data-paths="{{entry.photos}}" bindtap="previewPhotos"/>
+    </view>
+    <view>
+      <text wx:for="{{entry.tags}}" wx:for-item="tag" wx:key="*this" class="entry-tag">{{tag}}</text>
+    </view>
     <view wx:if="{{entry.video}}">
       <button class="choice" size="mini" data-path="{{entry.video}}" bindtap="previewVideo">播放视频</button>
     </view>
     <view wx:if="{{entry.voice}}">
       <button class="choice" size="mini" disabled="{{recording}}" data-path="{{entry.voice}}" bindtap="toggleVoice">{{playingVoice === entry.voice ? voicePlaybackLabel : '播放语音'}}</button>
     </view>
-    <view wx:if="{{entry.location}}" class="entry-meta">{{entry.location.name || '已保存地点'}}</view>
+    <view wx:if="{{entry.location}}" class="entry-meta entry-location">{{entry.location.name || '已保存地点'}}</view>
     <view wx:if="{{manage}}" class="entry-actions">
-      <button class="choice" size="mini" disabled="{{editingId !== null || choosingMedia || recording}}" data-id="{{entry.id}}" bindtap="editEntry">编辑</button>
-      <button class="choice" size="mini" disabled="{{editingId !== null || choosingMedia || recording}}" data-id="{{entry.id}}" bindtap="deleteEntry">删除</button>
+      <button class="link-button" disabled="{{editingId !== null || choosingMedia || recording}}" data-id="{{entry.id}}" bindtap="editEntry">编辑</button>
+      <button class="link-button" disabled="{{editingId !== null || choosingMedia || recording}}" data-id="{{entry.id}}" bindtap="deleteEntry">删除</button>
     </view>
   </view>
 </template>

@@ -1,14 +1,23 @@
 <import src="../../templates/entries.wxml"/>
 <view class="screen theme-{{theme}}">
-  <view class="title">我的世界</view>
-  <view class="note">生活不必被围观，情绪不必被解释。</view>
-  <view class="card brand">
-    <view class="avatar">小栖</view>
-    <view>小栖 · 栖于日常</view>
+  <view class="feed-hero">
+    <view class="feed-copy">
+      <view class="brand-name">小栖手记 <text class="brand-english">ONLY ME</text></view>
+      <view class="title">我的世界</view>
+      <view class="hero-note">把日子慢慢收藏。</view>
+    </view>
+    <image class="hero-avatar" src="/assets/xiaoqi-avatar.png" mode="aspectFill" aria-label="小栖，小熊猫"/>
   </view>
 
-  <view id="entry-form" class="card">
-    <view class="section-title">{{editingId === null ? '写一条动态' : '编辑日记'}}</view>
+  <button wx:if="{{!composerOpen}}" class="primary compose-trigger" bindtap="openComposer">
+    <text class="compose-plus">＋</text>{{draft || photos.length || video || voice ? '继续写日记' : '写一条日记'}}
+  </button>
+
+  <view wx:if="{{composerOpen}}" id="entry-form" class="card composer">
+    <view class="composer-head">
+      <view class="heading">{{editingId === null ? '写日记' : '编辑日记'}}</view>
+      <button class="link-button" disabled="{{recording || choosingMedia}}" bindtap="closeComposer">{{editingId === null ? '收起' : '取消编辑'}}</button>
+    </view>
     <textarea class="draft" value="{{draft}}" maxlength="2000" placeholder="今天有什么想记下来？" bindinput="updateDraft"></textarea>
     <view class="mood-label">今天的心情（可选）</view>
     <view class="moods">
@@ -16,23 +25,25 @@
     </view>
     <view class="mood-label">标签（可选）</view>
     <input class="tag-input" value="{{tagInput}}" maxlength="300" placeholder="例如：旅行，家人（用逗号隔开）" bindinput="updateTags"/>
-    <view class="photo-tools">
-      <view wx:for="{{photos}}" wx:key="path" class="draft-photo">
-        <image class="entry-photo" src="{{item.path}}" mode="aspectFill"/>
-        <button class="choice" size="mini" disabled="{{recording || choosingMedia}}" data-index="{{index}}" bindtap="removeDraftPhoto">移除</button>
+    <view class="composer-media">
+      <view class="photo-tools">
+        <view wx:for="{{photos}}" wx:key="path" class="draft-photo">
+          <image class="entry-photo" src="{{item.path}}" mode="aspectFill"/>
+          <button class="choice" size="mini" disabled="{{recording || choosingMedia}}" data-index="{{index}}" bindtap="removeDraftPhoto">移除</button>
+        </view>
+        <button class="choice" size="mini" disabled="{{recording || choosingMedia || photos.length >= maxPhotos}}" bindtap="choosePhotos">照片 {{photos.length}}/{{maxPhotos}}</button>
       </view>
-      <button class="choice" size="mini" disabled="{{recording || choosingMedia || photos.length >= maxPhotos}}" bindtap="choosePhotos">添加照片（{{photos.length}}/{{maxPhotos}}）</button>
-    </view>
-    <view class="video-tools">
-      <button wx:if="{{video}}" class="choice" size="mini" data-path="{{video.path}}" bindtap="previewVideo">预览视频</button>
-      <button wx:if="{{video}}" class="choice" size="mini" disabled="{{recording || choosingMedia}}" bindtap="removeDraftVideo">移除视频</button>
-      <button wx:else class="choice" size="mini" disabled="{{recording || choosingMedia}}" bindtap="chooseVideo">添加视频</button>
-    </view>
-    <view class="video-tools">
-      <button wx:if="{{voice}}" class="choice" size="mini" data-path="{{voice.path}}" bindtap="toggleVoice">{{playingVoice === voice.path ? voicePlaybackLabel : '试听语音'}}</button>
-      <button wx:if="{{voice}}" class="choice" size="mini" bindtap="removeDraftVoice">移除语音</button>
-      <button wx:elif="{{recording}}" class="choice" size="mini" disabled="{{recording === 'stopping'}}" bindtap="stopVoiceRecording">{{recording === 'starting' ? '正在启动录音' : '结束录音'}}</button>
-      <button wx:else class="choice" size="mini" disabled="{{choosingMedia}}" bindtap="startVoiceRecording">录音（最多 60 秒）</button>
+      <view class="video-tools">
+        <button wx:if="{{video}}" class="choice" size="mini" data-path="{{video.path}}" bindtap="previewVideo">预览视频</button>
+        <button wx:if="{{video}}" class="choice" size="mini" disabled="{{recording || choosingMedia}}" bindtap="removeDraftVideo">移除视频</button>
+        <button wx:else class="choice" size="mini" disabled="{{recording || choosingMedia}}" bindtap="chooseVideo">添加视频</button>
+      </view>
+      <view class="video-tools">
+        <button wx:if="{{voice}}" class="choice" size="mini" data-path="{{voice.path}}" bindtap="toggleVoice">{{playingVoice === voice.path ? voicePlaybackLabel : '试听语音'}}</button>
+        <button wx:if="{{voice}}" class="choice" size="mini" bindtap="removeDraftVoice">移除语音</button>
+        <button wx:elif="{{recording}}" class="choice" size="mini" disabled="{{recording === 'stopping'}}" bindtap="stopVoiceRecording">{{recording === 'starting' ? '正在启动录音' : '结束录音'}}</button>
+        <button wx:else class="choice" size="mini" disabled="{{choosingMedia}}" bindtap="startVoiceRecording">录音</button>
+      </view>
     </view>
     <view class="location-box">
       <view wx:if="{{locationStatus === 'waiting'}}">正在获取实时位置…</view>
@@ -47,11 +58,14 @@
         <button class="choice" size="mini" bindtap="removeDraftLocation">移除地点</button>
       </view>
     </view>
-    <button class="choice save" disabled="{{recording || choosingMedia}}" bindtap="saveEntry">{{editingId === null ? '保存到本机' : '保存修改'}}</button>
-    <button wx:if="{{editingId !== null}}" class="choice" disabled="{{recording || choosingMedia}}" bindtap="cancelEdit">取消编辑</button>
+    <button class="primary save" disabled="{{recording || choosingMedia}}" bindtap="saveEntry">{{editingId === null ? '保存到本机' : '保存修改'}}</button>
     <view wx:if="{{message}}" class="message">{{message}}</view>
   </view>
 
-  <view wx:if="{{entries.length}}" class="section-title">我的记录</view>
+  <view class="heading-row">
+    <view class="heading">我的记录</view>
+    <button wx:if="{{locationStatus === 'live' || locationStatus === 'waiting'}}" class="link-button" bindtap="disableLocation">关闭定位</button>
+  </view>
+  <view wx:if="{{!hasEntries}}" class="card empty">还没有日记。</view>
   <template is="entry-list" data="{{entries: entries, manage: true, editingId: editingId, choosingMedia: choosingMedia, recording: recording, playingVoice: playingVoice, voicePlaybackLabel: voicePlaybackLabel}}"/>
 </view>

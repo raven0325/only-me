@@ -1,9 +1,31 @@
 <view class="screen theme-{{theme}}">
   <view class="title">我的</view>
-  <navigator class="card" url="/pages/backup/index">数据与备份 ›</navigator>
-  <navigator class="card" url="/pages/vault/index">文字保险库 ›</navigator>
-  <view class="card">
-    <view>外观主题</view>
-    <button wx:for="{{themes}}" wx:key="id" class="choice {{theme === item.id ? 'active' : ''}}" data-id="{{item.id}}" bindtap="selectTheme">{{item.label}}{{theme === item.id ? '（当前）' : ''}}</button>
+  <view class="card profile-hero">
+    <image class="profile-avatar" src="/assets/xiaoqi-avatar.png" mode="aspectFill" aria-label="小栖，小熊猫"/>
+    <view>
+      <view class="profile-name">小栖手记</view>
+      <view class="profile-en">ONLY ME</view>
+    </view>
+  </view>
+
+  <view wx:if="{{entryCount !== null}}" class="card profile-stats">
+    <view class="profile-stat"><text class="profile-number">{{entryCount}}</text><text>篇日记</text></view>
+    <view class="profile-stat"><text class="profile-number">{{dayCount}}</text><text>天有记录</text></view>
+  </view>
+
+  <view class="card profile-links">
+    <navigator class="profile-row" url="/pages/backup/index"><text>数据与备份</text><text class="profile-arrow">›</text></navigator>
+    <navigator class="profile-row" url="/pages/vault/index"><text>文字保险库</text><text class="profile-arrow">›</text></navigator>
+  </view>
+
+  <view class="heading-row"><view class="heading">外观主题</view></view>
+  <view class="theme-grid">
+    <button wx:for="{{themes}}" wx:key="id" class="theme-tile {{theme === item.id ? 'is-active' : ''}}" data-id="{{item.id}}" bindtap="selectTheme">
+      <view class="theme-colors">
+        <view class="theme-paper" style="background:{{item.paper}}"></view>
+        <view class="theme-accent" style="background:{{item.ink}}"></view>
+      </view>
+      <view class="theme-caption"><text>{{item.label}}</text><text wx:if="{{theme === item.id}}" class="theme-current">当前</text></view>
+    </button>
   </view>
 </view>

@@ -1,4 +1,3 @@
-.section-title { font-size: 34rpx; font-weight: 600; }
 .draft {
   box-sizing: border-box;
   width: 100%;
@@ -27,8 +26,6 @@
 .message { margin-top: 14rpx; }
 
 
-.entry-actions { display: flex; justify-content: flex-end; gap: 16rpx; }
-.entry-actions button { margin: 16rpx 0 0; }
 
 .tag-input {
   height: 76rpx;
@@ -47,3 +44,20 @@
 .location-box { margin-top: 18rpx; color: var(--muted); font-size: 26rpx; }
 .location-box button { margin-right: 12rpx; }
 .saved-location { display: flex; align-items: baseline; gap: 12rpx; }
+
+.feed-hero { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 18rpx; min-height: 246rpx; padding: 34rpx 32rpx; margin-bottom: 22rpx; border: 1px solid var(--line); border-radius: 38rpx; background: linear-gradient(128deg, var(--paper), var(--wash)); }
+.feed-copy { min-width: 0; }
+.brand-name { margin-bottom: 16rpx; color: var(--muted); font-size: 23rpx; font-weight: 600; line-height: 1.35; }
+.brand-english { margin-left: 8rpx; font-size: 17rpx; letter-spacing: 2rpx; white-space: nowrap; }
+.feed-hero .title { margin-bottom: 12rpx; }
+.hero-note { color: var(--muted); font-size: 27rpx; line-height: 1.4; }
+.hero-avatar { width: 142rpx; height: 142rpx; flex: none; border: 3rpx solid var(--paper); border-radius: 50%; box-shadow: 0 10rpx 26rpx rgba(44, 60, 47, .12); }
+.compose-trigger { width: 100%; }
+.compose-plus { margin-right: 12rpx; font-size: 32rpx; }
+.composer-head { display: flex; align-items: center; justify-content: space-between; }
+.save { margin-top: 24rpx; }
+.composer-media { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 20rpx; }
+.composer-media .photo-tools { margin-top: 0; }
+.composer-media button { margin: 0; }
+.composer-media .draft-photo { padding-right: 4rpx; }
+.location-box { padding-top: 12rpx; border-top: 1px solid var(--line); }

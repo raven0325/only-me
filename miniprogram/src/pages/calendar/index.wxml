@@ -1,10 +1,26 @@
 <import src="../../templates/entries.wxml"/>
 <view class="screen theme-{{theme}}">
   <view class="title">情绪日历</view>
-  <picker mode="date" value="{{date}}" end="{{today}}" bindchange="selectDate">
-    <view class="card">选择日期　{{date}} ›</view>
-  </picker>
+  <view class="card month-card">
+    <view class="month-controls">
+      <button class="month-arrow" aria-label="上个月" data-offset="-1" bindtap="changeMonth">‹</button>
+      <picker mode="date" value="{{date}}" end="{{today}}" bindchange="selectDate">
+        <view class="month-label">{{monthLabel}} <text class="month-chevron">⌄</text></view>
+      </picker>
+      <button class="month-arrow" aria-label="下个月" disabled="{{!canGoForward}}" data-offset="1" bindtap="changeMonth">›</button>
+    </view>
+    <view class="month-grid">
+      <text wx:for="{{week}}" wx:key="*this" class="week-day">{{item}}</text>
+      <block wx:for="{{days}}" wx:key="key">
+        <button wx:if="{{item.day}}" class="calendar-day {{item.today ? 'is-today' : ''}} {{item.selected ? 'is-selected' : ''}}" disabled="{{item.disabled}}" aria-label="{{item.key}}" data-date="{{item.key}}" bindtap="selectDay">
+          {{item.day}}<text wx:if="{{item.marked}}" class="calendar-dot"></text>
+        </button>
+        <view wx:else class="calendar-blank"></view>
+      </block>
+    </view>
+  </view>
+  <view class="heading-row"><view class="heading">{{date}}</view></view>
   <view wx:if="{{error}}" class="note">{{error}}</view>
-  <view wx:elif="{{!entries.length}}" class="note">这一天还没有记录。</view>
+  <view wx:elif="{{!hasEntries}}" class="card empty">这一天还没有记录。</view>
   <template is="entry-list" data="{{entries: entries, playingVoice: playingVoice, voicePlaybackLabel: voicePlaybackLabel}}"/>
 </view>

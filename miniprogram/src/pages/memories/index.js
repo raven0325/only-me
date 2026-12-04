@@ -8,7 +8,7 @@ Page({
     theme: 'forest',
     playingVoice: '',
     anniversaries: [],
-    memory: [],
+    memory: [], hasAnniversaries: false, hasMemory: false,
     canShuffle: false,
     error: ''
   },
@@ -26,14 +26,14 @@ Page({
       const current = this.pastEntries.find(entry => entry.id === this.data.memory[0]?.id)
       const first = current || this.pastEntries[0]
       this.setData({
-        anniversaries,
-        memory: first ? [first] : [],
+        anniversaries, hasAnniversaries: Boolean(anniversaries.length),
+        memory: first ? [first] : [], hasMemory: Boolean(first),
         canShuffle: this.pastEntries.length > 1,
         error: ''
       })
     } catch (error) {
       this.pastEntries = []
-      this.setData({ anniversaries: [], memory: [], canShuffle: false, error: '暂时无法读取本机日记。' })
+      this.setData({ anniversaries: [], memory: [], hasAnniversaries: false, hasMemory: false, canShuffle: false, error: '暂时无法读取本机日记。' })
     }
   },
   shuffleMemory() {

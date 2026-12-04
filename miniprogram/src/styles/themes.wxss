@@ -5,6 +5,7 @@
   --muted: #526c59;
   --soft: #e8eee5;
   --line: #dce3da;
+  --accent: #365e4b; --accent-ink: #fffefa; --wash: #e0e9dc;
 }
 
 .theme-cream {
@@ -14,6 +15,7 @@
   --muted: #775b44;
   --soft: #f0e2d0;
   --line: #e8d9c6;
+  --accent: #79593f; --accent-ink: #fffaf3; --wash: #f1dfcb;
 }
 
 .theme-sunset {
@@ -23,6 +25,7 @@
   --muted: #80565c;
   --soft: #f3dce0;
   --line: #eacbd0;
+  --accent: #84535e; --accent-ink: #fff8f5; --wash: #f1d7dc;
 }
 
 .theme-night {
@@ -32,4 +35,5 @@
   --muted: #b1bec9;
   --soft: #344958;
   --line: #435664;
+  --accent: #9bceba; --accent-ink: #172d27; --wash: #304754;
 }
