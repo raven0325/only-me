@@ -29,3 +29,12 @@
 
 .entry-actions { display: flex; justify-content: flex-end; gap: 16rpx; }
 .entry-actions button { margin: 16rpx 0 0; }
+
+.tag-input {
+  height: 76rpx;
+  margin-top: 12rpx;
+  padding: 0 18rpx;
+  border: 1px solid var(--line);
+  border-radius: 16rpx;
+  font-size: 28rpx;
+}

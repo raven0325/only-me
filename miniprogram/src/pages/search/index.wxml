@@ -3,7 +3,10 @@
   <view class="title">搜索记录</view>
   <view class="card">
     <input maxlength="120" placeholder="输入关键词或心情" value="{{query}}" bindinput="updateQuery" confirm-type="search"/>
-    <button wx:if="{{query}}" class="choice" size="mini" bindtap="clearQuery">清空</button>
+    <picker wx:if="{{tagOptions.length > 1}}" range="{{tagOptions}}" value="{{tagIndex}}" bindchange="selectTag">
+      <view class="choice tag-filter">标签：{{tagOptions[tagIndex]}} ›</view>
+    </picker>
+    <button wx:if="{{query || tag}}" class="choice" size="mini" bindtap="clearFilters">清空筛选</button>
   </view>
   <view wx:if="{{error}}" class="note">{{error}}</view>
   <view wx:elif="{{showEmpty}}" class="note">没有找到相关记录。</view>

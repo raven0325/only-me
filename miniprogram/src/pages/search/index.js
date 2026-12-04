@@ -2,26 +2,41 @@ const { showTheme } = require('../../shared/theme')
 const { readEntries } = require('../../shared/entries')
 
 Page({
-  data: { theme: 'forest', query: '', showEmpty: false, entries: [], error: '' },
+  data: {
+    theme: 'forest', query: '', tag: '', tagOptions: [], tagIndex: 0,
+    showEmpty: false, entries: [], error: ''
+  },
   onShow() {
     showTheme.call(this)
-    this.search(this.data.query)
+    this.search(this.data.query, this.data.tag)
   },
   updateQuery(event) {
-    this.search(event.detail.value)
+    this.search(event.detail.value, this.data.tag)
   },
-  clearQuery() {
-    this.search('')
+  selectTag(event) {
+    const index = Number(event.detail.value)
+    this.search(this.data.query, index ? this.data.tagOptions[index] : '')
   },
-  search(query) {
+  clearFilters() {
+    this.search('', '')
+  },
+  search(query, selectedTag) {
     const term = query.trim().toLowerCase()
     try {
-      const entries = term ? readEntries().filter(entry =>
-        entry.text.toLowerCase().includes(term) || (entry.mood || '').includes(term)
+      const records = readEntries()
+      const tags = [...new Set(records.flatMap(entry => entry.tags || []))]
+      const tag = tags.includes(selectedTag) ? selectedTag : ''
+      const entries = term || tag ? records.filter(entry =>
+        (!tag || (entry.tags || []).includes(tag)) &&
+        (!term || entry.text.toLowerCase().includes(term) || (entry.mood || '').includes(term))
       ) : []
-      this.setData({ query, entries, showEmpty: Boolean(term && !entries.length), error: '' })
+      this.setData({
+        query, tag, tagOptions: ['全部标签', ...tags],
+        tagIndex: tag ? tags.indexOf(tag) + 1 : 0,
+        entries, showEmpty: Boolean((term || tag) && !entries.length), error: ''
+      })
     } catch (error) {
-      this.setData({ query, entries: [], error: '暂时无法读取本机记录。' })
+      this.setData({ query, tag: '', tagOptions: [], tagIndex: 0, entries: [], error: '暂时无法读取本机记录。' })
     }
   }
 })

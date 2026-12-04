@@ -1,7 +1,7 @@
 const { showTheme } = require('../../shared/theme')
 
 const { readEntries, writeEntries, localDateTime } = require('../../shared/entries')
-const emptyForm = { draft: '', mood: '', editingId: null, message: '' }
+const emptyForm = { draft: '', tagInput: '', mood: '', editingId: null, message: '' }
 const moods = ['平静', '开心', '期待', '低落', '焦虑', '疲惫']
 
 Page({
@@ -22,12 +22,15 @@ Page({
   updateDraft(event) {
     this.setData({ draft: event.detail.value, message: '' })
   },
+  updateTags(event) {
+    this.setData({ tagInput: event.detail.value, message: '' })
+  },
   selectMood(event) {
     const { mood } = event.currentTarget.dataset
     this.setData({ mood: this.data.mood === mood ? '' : mood })
   },
   editEntry(event) {
-    if (this.data.draft.trim() || this.data.mood) {
+    if (this.data.draft.trim() || this.data.mood || this.data.tagInput.trim()) {
       wx.showToast({ title: '请先保存或清空当前草稿', icon: 'none' })
       return
     }
@@ -35,7 +38,7 @@ Page({
     const entry = this.data.entries.find(item => item.id === id)
     if (!entry) return
 
-    this.setData({ editingId: id, draft: entry.text, mood: entry.mood || '', message: '' })
+    this.setData({ editingId: id, draft: entry.text, mood: entry.mood || '', tagInput: (entry.tags || []).join('，'), message: '' })
     wx.pageScrollTo({ selector: '#entry-form' })
   },
   cancelEdit() {
@@ -67,6 +70,11 @@ Page({
       return
     }
 
+    const tags = [...new Set(this.data.tagInput.split(/[,，、]/).map(tag => tag.trim()).filter(Boolean))]
+    if (tags.length > 8 || tags.some(tag => Array.from(tag).length > 16)) {
+      this.setData({ message: '最多添加 8 个标签，每个标签最多 16 个字。' })
+      return
+    }
     const { editingId, mood } = this.data
     let entries
     try {
@@ -75,14 +83,14 @@ Page({
         const now = new Date()
         let id = now.getTime()
         while (entries.some(entry => entry.id === id)) id += 1
-        entries = [{ id, text, mood, date: localDateTime(now) }, ...entries]
+        entries = [{ id, text, mood, tags, date: localDateTime(now) }, ...entries]
       } else {
         const index = entries.findIndex(entry => entry.id === editingId)
         if (index === -1) {
           this.setData({ message: '这条日记已不存在。' })
           return
         }
-        entries[index] = { ...entries[index], text, mood }
+        entries[index] = { ...entries[index], text, mood, tags }
       }
       writeEntries(entries)
     } catch (error) {

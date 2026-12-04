@@ -14,6 +14,8 @@
     <view class="moods">
       <button wx:for="{{moods}}" wx:key="*this" class="mood {{mood === item ? 'chosen' : ''}}" data-mood="{{item}}" bindtap="selectMood">{{item}}</button>
     </view>
+    <view class="mood-label">标签（可选）</view>
+    <input class="tag-input" value="{{tagInput}}" maxlength="300" placeholder="例如：旅行，家人（用逗号隔开）" bindinput="updateTags"/>
     <button class="choice save" bindtap="saveEntry">{{editingId === null ? '保存到本机' : '保存修改'}}</button>
     <button wx:if="{{editingId !== null}}" class="choice" bindtap="cancelEdit">取消编辑</button>
     <view wx:if="{{message}}" class="message">{{message}}</view>
