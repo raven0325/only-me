@@ -3,11 +3,16 @@ const { readEntries } = require('../../shared/entries')
 
 const { previewPhotos, previewVideo } = require('../../shared/photos')
 
+const { stopVoice, toggleVoice } = require('../../shared/voice')
+
 Page({
+  onHide: stopVoice,
+  onUnload: stopVoice,
+  toggleVoice,
   previewPhotos,
   previewVideo,
   data: {
-    theme: 'forest', query: '', tag: '', tagOptions: [], tagIndex: 0,
+    theme: 'forest', playingVoice: '', query: '', tag: '', tagOptions: [], tagIndex: 0,
     showEmpty: false, entries: [], error: ''
   },
   onShow() {

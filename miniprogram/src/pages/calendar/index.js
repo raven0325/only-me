@@ -3,10 +3,15 @@ const { readEntries, localDateTime } = require('../../shared/entries')
 
 const { previewPhotos, previewVideo } = require('../../shared/photos')
 
+const { stopVoice, toggleVoice } = require('../../shared/voice')
+
 Page({
+  onHide: stopVoice,
+  onUnload: stopVoice,
+  toggleVoice,
   previewPhotos,
   previewVideo,
-  data: { theme: 'forest', date: '', today: '', entries: [], error: '' },
+  data: { theme: 'forest', playingVoice: '', date: '', today: '', entries: [], error: '' },
   onShow() {
     showTheme.call(this)
     const today = localDateTime(new Date()).slice(0, 10)
