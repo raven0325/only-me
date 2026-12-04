@@ -10,6 +10,7 @@
     <view wx:if="{{entry.voice}}">
       <button class="choice" size="mini" disabled="{{recording}}" data-path="{{entry.voice}}" bindtap="toggleVoice">{{playingVoice === entry.voice ? '停止播放' : '播放语音'}}</button>
     </view>
+    <view wx:if="{{entry.location}}" class="entry-meta">已保存地点</view>
     <view wx:if="{{manage}}" class="entry-actions">
       <button class="choice" size="mini" disabled="{{editingId !== null || choosingMedia || recording}}" data-id="{{entry.id}}" bindtap="editEntry">编辑</button>
       <button class="choice" size="mini" disabled="{{editingId !== null || choosingMedia || recording}}" data-id="{{entry.id}}" bindtap="deleteEntry">删除</button>

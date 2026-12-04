@@ -3,7 +3,8 @@ const { showTheme } = require('../../shared/theme')
 const { readEntries, writeEntries, localDateTime } = require('../../shared/entries')
 const { maxPhotos, maxPhotoBytes, maxVideoBytes, persistAttachments, removeAttachments, previewPhotos, previewVideo } = require('../../shared/photos')
 const { startRecording, stopRecording, stopVoice, toggleVoice } = require('../../shared/voice')
-const emptyForm = { draft: '', tagInput: '', photos: [], video: null, voice: null, mood: '', editingId: null, message: '' }
+const liveLocation = require('../../shared/location')
+const emptyForm = { draft: '', tagInput: '', photos: [], video: null, voice: null, location: null, mood: '', editingId: null, message: '' }
 const moods = ['平静', '开心', '期待', '低落', '焦虑', '疲惫']
 
 Page({
@@ -11,21 +12,37 @@ Page({
     theme: 'forest',
     ...emptyForm,
     moods, maxPhotos, choosingMedia: false, recording: '', playingVoice: '',
+    locationStatus: 'off', livePosition: null, positionLabel: '',
     entries: []
   },
   onShow() {
     showTheme.call(this)
+    this.unsubscribeLocation = liveLocation.subscribe(({ status, current }) => {
+      const positionLabel = current ? current.latitude.toFixed(4) + ', ' + current.longitude.toFixed(4) : ''
+      this.setData({ locationStatus: status, livePosition: current, positionLabel })
+    })
     try {
       this.setData({ entries: readEntries(), message: '' })
     } catch (error) {
       this.setData({ message: '暂时无法读取本机记录，请稍后重试。' })
     }
   },
+  enableLocation: liveLocation.enableFromUser,
+  disableLocation: liveLocation.disable,
+  attachLocation() {
+    const { livePosition } = this.data
+    if (livePosition) this.setData({ location: { ...livePosition } })
+  },
+  removeDraftLocation() {
+    this.setData({ location: null })
+  },
   onHide() {
+    this.unsubscribeLocation?.()
     stopRecording(this)
     stopVoice.call(this)
   },
   onUnload() {
+    this.unsubscribeLocation?.()
     stopRecording(this)
     this.voicePageClosed = true
     if (this.voicePlayer) this.voicePlayer.destroy()
@@ -114,7 +131,7 @@ Page({
   previewPhotos,
   previewVideo,
   editEntry(event) {
-    if (this.data.draft.trim() || this.data.mood || this.data.tagInput.trim() || this.data.photos.length || this.data.video || this.data.voice) {
+    if (this.data.draft.trim() || this.data.mood || this.data.tagInput.trim() || this.data.photos.length || this.data.video || this.data.voice || this.data.location) {
       wx.showToast({ title: '请先保存或清空当前草稿', icon: 'none' })
       return
     }
@@ -122,7 +139,7 @@ Page({
     const entry = this.data.entries.find(item => item.id === id)
     if (!entry) return
 
-    this.setData({ editingId: id, draft: entry.text, mood: entry.mood || '', tagInput: (entry.tags || []).join('，'), photos: (entry.photos || []).map(path => ({ path, temporary: false })), video: entry.video ? { path: entry.video, temporary: false, video: true } : null, voice: entry.voice ? { path: entry.voice, temporary: false, voice: true } : null, message: '' })
+    this.setData({ editingId: id, draft: entry.text, mood: entry.mood || '', tagInput: (entry.tags || []).join('，'), photos: (entry.photos || []).map(path => ({ path, temporary: false })), video: entry.video ? { path: entry.video, temporary: false, video: true } : null, voice: entry.voice ? { path: entry.voice, temporary: false, voice: true } : null, location: entry.location || null, message: '' })
     wx.pageScrollTo({ selector: '#entry-form' })
   },
   cancelEdit() {
@@ -163,7 +180,7 @@ Page({
       this.setData({ message: '最多添加 8 个标签，每个标签最多 16 个字。' })
       return
     }
-    const { editingId, mood, photos, video, voice } = this.data
+    const { editingId, mood, photos, video, voice, location } = this.data
     const created = []
     let removedAttachments = []
     let entries
@@ -176,7 +193,7 @@ Page({
         const now = new Date()
         let id = now.getTime()
         while (entries.some(entry => entry.id === id)) id += 1
-        entries = [{ id, text, mood, tags, photos: savedPhotos, video: savedVideo, voice: savedVoice, date: localDateTime(now) }, ...entries]
+        entries = [{ id, text, mood, tags, photos: savedPhotos, video: savedVideo, voice: savedVoice, location, date: localDateTime(now) }, ...entries]
       } else {
         const index = entries.findIndex(entry => entry.id === editingId)
         if (index === -1) {
@@ -189,7 +206,7 @@ Page({
         if (previousVideo && previousVideo !== savedVideo) removedAttachments.push(previousVideo)
         const previousVoice = entries[index].voice
         if (previousVoice && previousVoice !== savedVoice) removedAttachments.push(previousVoice)
-        entries[index] = { ...entries[index], text, mood, tags, photos: savedPhotos, video: savedVideo, voice: savedVoice }
+        entries[index] = { ...entries[index], text, mood, tags, photos: savedPhotos, video: savedVideo, voice: savedVoice, location }
       }
       writeEntries(entries)
     } catch (error) {

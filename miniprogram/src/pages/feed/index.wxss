@@ -43,3 +43,7 @@
 .draft-photo { display: flex; flex-direction: column; align-items: flex-start; }
 .draft-photo button { margin: 4rpx 0 0; }
 .video-tools { display: flex; flex-wrap: wrap; gap: 12rpx; }
+
+.location-box { margin-top: 18rpx; color: var(--muted); font-size: 26rpx; }
+.location-box button { margin-right: 12rpx; }
+.saved-location { display: flex; align-items: baseline; gap: 12rpx; }

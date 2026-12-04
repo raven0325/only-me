@@ -1,0 +1,1 @@
+.footprints-map { display: block; width: 100%; height: 65vh; margin-bottom: 24rpx; border-radius: 24rpx; overflow: hidden; }

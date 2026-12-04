@@ -5,7 +5,8 @@
     "pages/search/index",
     "pages/memories/index",
     "pages/profile/index",
-    "pages/letters/index"
+    "pages/letters/index",
+    "pages/footprints/index"
   ],
   "window": {
     "navigationBarTitleText": "仅自己可见",
@@ -40,5 +41,11 @@
       }
     ]
   },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于前台实时定位；你主动加入日记并保存后才记录地点"
+    }
+  },
+  "requiredPrivateInfos": ["startLocationUpdate", "onLocationChange"],
   "sitemapLocation": "sitemap.json"
 }
