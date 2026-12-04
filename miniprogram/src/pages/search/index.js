@@ -1,10 +1,11 @@
 const { showTheme } = require('../../shared/theme')
 const { readEntries } = require('../../shared/entries')
 
-const { previewPhotos } = require('../../shared/photos')
+const { previewPhotos, previewVideo } = require('../../shared/photos')
 
 Page({
   previewPhotos,
+  previewVideo,
   data: {
     theme: 'forest', query: '', tag: '', tagOptions: [], tagIndex: 0,
     showEmpty: false, entries: [], error: ''

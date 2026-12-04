@@ -19,15 +19,20 @@
     <view class="photo-tools">
       <view wx:for="{{photos}}" wx:key="path" class="draft-photo">
         <image class="entry-photo" src="{{item.path}}" mode="aspectFill"/>
-        <button class="choice" size="mini" disabled="{{choosingPhoto}}" data-index="{{index}}" bindtap="removeDraftPhoto">移除</button>
+        <button class="choice" size="mini" disabled="{{choosingMedia}}" data-index="{{index}}" bindtap="removeDraftPhoto">移除</button>
       </view>
-      <button class="choice" size="mini" disabled="{{choosingPhoto || photos.length >= maxPhotos}}" bindtap="choosePhotos">添加照片（{{photos.length}}/{{maxPhotos}}）</button>
+      <button class="choice" size="mini" disabled="{{choosingMedia || photos.length >= maxPhotos}}" bindtap="choosePhotos">添加照片（{{photos.length}}/{{maxPhotos}}）</button>
     </view>
-    <button class="choice save" disabled="{{choosingPhoto}}" bindtap="saveEntry">{{editingId === null ? '保存到本机' : '保存修改'}}</button>
-    <button wx:if="{{editingId !== null}}" class="choice" disabled="{{choosingPhoto}}" bindtap="cancelEdit">取消编辑</button>
+    <view class="video-tools">
+      <button wx:if="{{video}}" class="choice" size="mini" data-path="{{video.path}}" bindtap="previewVideo">预览视频</button>
+      <button wx:if="{{video}}" class="choice" size="mini" disabled="{{choosingMedia}}" bindtap="removeDraftVideo">移除视频</button>
+      <button wx:else class="choice" size="mini" disabled="{{choosingMedia}}" bindtap="chooseVideo">添加视频</button>
+    </view>
+    <button class="choice save" disabled="{{choosingMedia}}" bindtap="saveEntry">{{editingId === null ? '保存到本机' : '保存修改'}}</button>
+    <button wx:if="{{editingId !== null}}" class="choice" disabled="{{choosingMedia}}" bindtap="cancelEdit">取消编辑</button>
     <view wx:if="{{message}}" class="message">{{message}}</view>
   </view>
 
   <view wx:if="{{entries.length}}" class="section-title">我的记录</view>
-  <template is="entry-list" data="{{entries: entries, manage: true, editingId: editingId, choosingPhoto: choosingPhoto}}"/>
+  <template is="entry-list" data="{{entries: entries, manage: true, editingId: editingId, choosingMedia: choosingMedia}}"/>
 </view>

@@ -1,10 +1,11 @@
 const { showTheme } = require('../../shared/theme')
 const { readEntries, localDateTime } = require('../../shared/entries')
 
-const { previewPhotos } = require('../../shared/photos')
+const { previewPhotos, previewVideo } = require('../../shared/photos')
 
 Page({
   previewPhotos,
+  previewVideo,
   data: { theme: 'forest', date: '', today: '', entries: [], error: '' },
   onShow() {
     showTheme.call(this)
