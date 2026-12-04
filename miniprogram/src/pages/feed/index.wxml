@@ -12,7 +12,7 @@
   <navigator wx:if="{{!composerOpen}}" class="revisit-home" url="/pages/revisit/index" aria-label="一件事，写两次">
     <view>
       <view class="revisit-home-title">一件事，写两次</view>
-      <view class="revisit-home-note">{{dueRevisits ? dueRevisits + ' 件事可以回访' : '今天写下，七天后再看'}}</view>
+      <view class="revisit-home-note">{{dueRevisits ? dueRevisits + ' 件事可以回访' : '今天写下，选 1–7 天后再看'}}</view>
     </view>
     <text class="revisit-home-arrow">›</text>
   </navigator>

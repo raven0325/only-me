@@ -1,7 +1,7 @@
 const { localDateTime } = require('./entries')
 
 const storageKey = 'only-me-mp:revisits'
-const revisitDays = 7
+const revisitDays = [1, 2, 3, 4, 5, 6, 7]
 
 function todayKey(now = new Date()) {
   return localDateTime(now).slice(0, 10)
@@ -13,9 +13,10 @@ function validDate(value) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
 
-function dueDateFor(date) {
+function dueDateFor(date, days = 7) {
+  if (!revisitDays.includes(days)) throw new Error('请选择 1–7 天后的回访日期。')
   const due = new Date(date + 'T00:00:00Z')
-  due.setUTCDate(due.getUTCDate() + revisitDays)
+  due.setUTCDate(due.getUTCDate() + days)
   return due.toISOString().slice(0, 10)
 }
 
@@ -27,7 +28,7 @@ function normalizeRevisit(record) {
   if (!record) throw new Error('回访记录格式不正确。')
   const { id, title, firstText, createdDate, dueDate, secondText = '', reviewedDate = '' } = record
   if (!Number.isSafeInteger(id) || id <= 0 || !validText(title, 40) || !validText(firstText, 2000) ||
-      !validDate(createdDate) || !validDate(dueDate) || dueDateFor(createdDate) !== dueDate ||
+      !validDate(createdDate) || !validDate(dueDate) || dueDate < dueDateFor(createdDate, 1) || dueDate > dueDateFor(createdDate, 7) ||
       (secondText ? !validText(secondText, 2000) || !validDate(reviewedDate) || reviewedDate < dueDate :
         secondText !== '' || reviewedDate !== '')) {
     throw new Error('回访记录格式不正确。')
@@ -51,7 +52,7 @@ function revisitStatus(record, today) {
   return record.dueDate <= today ? 'due' : 'waiting'
 }
 
-function createRevisit(title, firstText, now = new Date()) {
+function createRevisit(title, firstText, days = 7, now = new Date()) {
   if (!validText(title, 40) || !validText(firstText, 2000)) {
     throw new Error('请填写 40 字以内的标题和 2000 字以内的想法。')
   }
@@ -60,7 +61,7 @@ function createRevisit(title, firstText, now = new Date()) {
   while (revisits.some(record => record.id === id)) id += 1
   const createdDate = todayKey(now)
   const record = normalizeRevisit({
-    id, title: title.trim(), firstText: firstText.trim(), createdDate, dueDate: dueDateFor(createdDate)
+    id, title: title.trim(), firstText: firstText.trim(), createdDate, dueDate: dueDateFor(createdDate, days)
   })
   writeRevisits([record, ...revisits])
   return record
@@ -84,4 +85,4 @@ function deleteRevisit(id) {
   writeRevisits(readRevisits().filter(record => record.id !== id))
 }
 
-module.exports = { todayKey, dueDateFor, normalizeRevisit, readRevisits, writeRevisits, revisitStatus, createRevisit, completeRevisit, deleteRevisit }
+module.exports = { revisitDays, todayKey, dueDateFor, normalizeRevisit, readRevisits, writeRevisits, revisitStatus, createRevisit, completeRevisit, deleteRevisit }

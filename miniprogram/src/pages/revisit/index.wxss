@@ -15,3 +15,7 @@
 .revisit-comparison { padding: 28rpx 0 32rpx; border-top: 1px solid var(--line); }
 .revisit-comparison .entry-meta { margin: 10rpx 0 14rpx; }
 .revisit-message { margin-top: 20rpx; }
+
+.revisit-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6rpx; margin: 10rpx 0 16rpx; }
+.revisit-day { width: 100%; min-height: 68rpx; margin: 0; padding: 0 2rpx; line-height: 66rpx; font-size: 23rpx; white-space: nowrap; }
+.revisit-day.day-selected { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }

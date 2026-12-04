@@ -1,7 +1,7 @@
 <view class="screen theme-{{theme}}">
   <block wx:if="{{mode === 'list'}}">
     <view class="title">一件事，写两次</view>
-    <view class="note">今天写下一件在意的事。七天后，再写一次，看看想法有没有变。</view>
+    <view class="note">今天写下一件在意的事。选一个回访日期，再写一次，看看想法有没有变。</view>
     <view wx:if="{{hasDue}}" class="revisit-group">
       <view class="heading">可以回访</view>
       <button wx:for="{{due}}" wx:key="id" class="revisit-row" data-id="{{item.id}}" bindtap="openRevisit">
@@ -28,8 +28,12 @@
     <view class="note">发生了什么？此刻最在意的是什么？</view>
     <input class="revisit-input" maxlength="40" placeholder="给这件事起个名字" value="{{title}}" bindinput="updateTitle"/>
     <textarea class="revisit-input revisit-body" maxlength="2000" placeholder="写下此刻的想法" value="{{first}}" bindinput="updateFirst"/>
+    <view class="entry-meta">几天后回访</view>
+    <view class="revisit-days">
+      <button wx:for="{{revisitDays}}" wx:key="*this" class="choice revisit-day {{days === item ? 'day-selected' : ''}}" aria-label="{{item}} 天后" data-days="{{item}}" bindtap="selectDays">{{item}} 天</button>
+    </view>
     <view class="entry-meta">回访日期：{{nextDate}}</view>
-    <button class="primary revisit-start" bindtap="saveFirst">保存，七天后再写</button>
+    <button class="primary revisit-start" bindtap="saveFirst">保存，{{days}} 天后再写</button>
     <button class="link-button revisit-back" bindtap="backToList">返回回访列表</button>
   </block>
 

@@ -1,5 +1,5 @@
 const { showTheme } = require('../../shared/theme')
-const { todayKey, dueDateFor, readRevisits, revisitStatus, createRevisit, completeRevisit, deleteRevisit } = require('../../shared/revisits')
+const { revisitDays, todayKey, dueDateFor, readRevisits, revisitStatus, createRevisit, completeRevisit, deleteRevisit } = require('../../shared/revisits')
 
 function errorMessage(error, fallback) {
   return typeof error?.message === 'string' && /[\u4e00-\u9fff]/.test(error.message) ? error.message : fallback
@@ -9,7 +9,7 @@ Page({
   data: {
     theme: 'forest', mode: 'list', pending: [], due: [], completed: [],
     hasPending: false, hasDue: false, hasCompleted: false,
-    title: '', first: '', reply: '', selected: null, comparison: null, nextDate: '', message: ''
+    title: '', first: '', revisitDays, days: 7, reply: '', selected: null, comparison: null, nextDate: '', message: ''
   },
   onShow() {
     showTheme.call(this)
@@ -32,7 +32,7 @@ Page({
       waiting.sort(ascending)
       done.sort((a, b) => b.reviewedDate.localeCompare(a.reviewedDate) || b.id - a.id)
       this.setData({
-        pending: waiting, due, completed: done, nextDate: dueDateFor(today), message: '',
+        pending: waiting, due, completed: done, nextDate: dueDateFor(today, this.data.days), message: '',
         hasPending: Boolean(waiting.length), hasDue: Boolean(due.length), hasCompleted: Boolean(done.length),
       })
     } catch (error) {
@@ -56,11 +56,16 @@ Page({
   updateReply(event) {
     this.setData({ reply: event.detail.value, message: '' })
   },
+  selectDays(event) {
+    const days = Number(event.currentTarget.dataset.days)
+    if (!revisitDays.includes(days)) return
+    this.setData({ days, nextDate: dueDateFor(todayKey(), days), message: '' })
+  },
   saveFirst() {
     if (this.data.mode !== 'first') return
     try {
-      const record = createRevisit(this.data.title, this.data.first)
-      this.setData({ title: '', first: '' })
+      const record = createRevisit(this.data.title, this.data.first, this.data.days)
+      this.setData({ title: '', first: '', days: 7 })
       this.backToList()
       this.setData({ message: record.dueDate + ' 可回来写第二遍。' })
     } catch (error) {
