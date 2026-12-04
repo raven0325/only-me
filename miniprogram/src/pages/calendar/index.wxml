@@ -1,0 +1,4 @@
+<view class="screen theme-{{theme}}">
+  <view class="title">情绪日历</view>
+  <view class="card">记录功能开放后，可按日期查看心情。</view>
+</view>

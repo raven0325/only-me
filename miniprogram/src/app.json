@@ -1,0 +1,43 @@
+{
+  "pages": [
+    "pages/feed/index",
+    "pages/calendar/index",
+    "pages/search/index",
+    "pages/memories/index",
+    "pages/profile/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "仅自己可见",
+    "navigationBarBackgroundColor": "#f3f2ec",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f3f2ec"
+  },
+  "tabBar": {
+    "color": "#526c59",
+    "selectedColor": "#34463b",
+    "backgroundColor": "#fffefa",
+    "list": [
+      {
+        "pagePath": "pages/feed/index",
+        "text": "动态"
+      },
+      {
+        "pagePath": "pages/calendar/index",
+        "text": "日历"
+      },
+      {
+        "pagePath": "pages/search/index",
+        "text": "搜索"
+      },
+      {
+        "pagePath": "pages/memories/index",
+        "text": "回忆"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json"
+}

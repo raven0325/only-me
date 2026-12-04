@@ -1,0 +1,4 @@
+<view class="screen theme-{{theme}}">
+  <view class="title">搜索记录</view>
+  <view class="card">记录功能开放后，可按关键词、心情和标签查找。</view>
+</view>

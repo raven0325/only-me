@@ -1,0 +1,9 @@
+<view class="screen theme-{{theme}}">
+  <view class="title">我的世界</view>
+  <view class="note">生活不必被围观，情绪不必被解释。</view>
+  <view class="card brand">
+    <view class="avatar">小栖</view>
+    <view>小栖 · 栖于日常</view>
+  </view>
+  <view class="card">私人动态与媒体附件将在后续版本开放。</view>
+</view>

@@ -1,0 +1,35 @@
+.theme-forest {
+  --bg: #f3f2ec;
+  --paper: #fffefa;
+  --ink: #34463b;
+  --muted: #526c59;
+  --soft: #e8eee5;
+  --line: #dce3da;
+}
+
+.theme-cream {
+  --bg: #f7efe4;
+  --paper: #fffaf3;
+  --ink: #624c3b;
+  --muted: #775b44;
+  --soft: #f0e2d0;
+  --line: #e8d9c6;
+}
+
+.theme-sunset {
+  --bg: #f8e9e6;
+  --paper: #fff8f5;
+  --ink: #69464b;
+  --muted: #80565c;
+  --soft: #f3dce0;
+  --line: #eacbd0;
+}
+
+.theme-night {
+  --bg: #18232d;
+  --paper: #25333e;
+  --ink: #e5eaf0;
+  --muted: #b1bec9;
+  --soft: #344958;
+  --line: #435664;
+}

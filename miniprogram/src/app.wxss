@@ -1,0 +1,11 @@
+@import "styles/themes.wxss";
+
+page { font-family: -apple-system, "PingFang SC", sans-serif; }
+.screen { box-sizing: border-box; min-height: 100vh; padding: 44rpx 36rpx; background: var(--bg); color: var(--ink); }
+.title { margin-bottom: 16rpx; font-size: 58rpx; font-weight: 600; }
+.note { margin-bottom: 28rpx; color: var(--muted); line-height: 1.65; }
+.card { padding: 32rpx; margin: 24rpx 0; border: 1px solid var(--line); border-radius: 36rpx; background: var(--paper); line-height: 1.65; }
+.brand { display: flex; align-items: center; gap: 24rpx; background: var(--soft); }
+.avatar { flex: none; width: 112rpx; height: 112rpx; border-radius: 50%; background: var(--paper); text-align: center; line-height: 112rpx; font-size: 28rpx; }
+.choice { margin-top: 16rpx; background: var(--soft); color: var(--ink); }
+.choice.active { outline: 2px solid var(--ink); }

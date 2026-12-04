@@ -1,0 +1,7 @@
+<view class="screen theme-{{theme}}">
+  <view class="title">我的</view>
+  <view class="card">
+    <view>外观主题</view>
+    <button wx:for="{{themes}}" wx:key="id" class="choice {{theme === item.id ? 'active' : ''}}" data-id="{{item.id}}" bindtap="selectTheme">{{item.label}}{{theme === item.id ? '（当前）' : ''}}</button>
+  </view>
+</view>
