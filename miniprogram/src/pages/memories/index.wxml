@@ -1,4 +1,15 @@
+<import src="../../templates/entries.wxml"/>
 <view class="screen theme-{{theme}}">
   <view class="title">时光回忆</view>
-  <view class="card">这里将收录旧日记录和写给未来的信。</view>
+  <view wx:if="{{error}}" class="note">{{error}}</view>
+  <block wx:else>
+    <view class="memory-heading">往年今天</view>
+    <template is="entry-list" data="{{entries: anniversaries, playingVoice: playingVoice}}"/>
+    <view wx:if="{{!anniversaries.length}}" class="card">往年的今天还没有日记。</view>
+
+    <view class="memory-heading">随机回顾</view>
+    <template is="entry-list" data="{{entries: memory, playingVoice: playingVoice}}"/>
+    <view wx:if="{{!memory.length}}" class="card">写过的旧日记会出现在这里。</view>
+    <button wx:if="{{canShuffle}}" class="choice" bindtap="shuffleMemory">再看一条</button>
+  </block>
 </view>
