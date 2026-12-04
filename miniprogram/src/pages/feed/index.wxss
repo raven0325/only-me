@@ -1,0 +1,29 @@
+.section-title { font-size: 34rpx; font-weight: 600; }
+.draft {
+  box-sizing: border-box;
+  width: 100%;
+  height: 224rpx;
+  margin: 18rpx 0;
+  padding: 20rpx;
+  border: 1px solid var(--line);
+  border-radius: 20rpx;
+  background: var(--bg);
+  color: var(--ink);
+}
+.mood-label, .entry-meta, .message { color: var(--muted); font-size: 26rpx; }
+.moods { display: flex; flex-wrap: wrap; margin: 10rpx -6rpx 0; }
+.mood {
+  margin: 6rpx;
+  padding: 6rpx 20rpx;
+  border: 1px solid var(--line);
+  border-radius: 999rpx;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 26rpx;
+}
+.mood::after { border: 0; }
+.mood.chosen { border-color: var(--ink); background: var(--soft); font-weight: 600; }
+.save { width: 100%; }
+.message { margin-top: 14rpx; }
+.entry-meta { margin-bottom: 10rpx; }
+.entry-text { white-space: pre-wrap; overflow-wrap: anywhere; }
