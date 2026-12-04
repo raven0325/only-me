@@ -8,7 +8,7 @@
       <button class="choice" size="mini" data-path="{{entry.video}}" bindtap="previewVideo">播放视频</button>
     </view>
     <view wx:if="{{entry.voice}}">
-      <button class="choice" size="mini" disabled="{{recording}}" data-path="{{entry.voice}}" bindtap="toggleVoice">{{playingVoice === entry.voice ? '停止播放' : '播放语音'}}</button>
+      <button class="choice" size="mini" disabled="{{recording}}" data-path="{{entry.voice}}" bindtap="toggleVoice">{{playingVoice === entry.voice ? voicePlaybackLabel : '播放语音'}}</button>
     </view>
     <view wx:if="{{entry.location}}" class="entry-meta">{{entry.location.name || '已保存地点'}}</view>
     <view wx:if="{{manage}}" class="entry-actions">

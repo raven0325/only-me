@@ -29,7 +29,7 @@
       <button wx:else class="choice" size="mini" disabled="{{recording || choosingMedia}}" bindtap="chooseVideo">添加视频</button>
     </view>
     <view class="video-tools">
-      <button wx:if="{{voice}}" class="choice" size="mini" data-path="{{voice.path}}" bindtap="toggleVoice">{{playingVoice === voice.path ? '停止播放' : '试听语音'}}</button>
+      <button wx:if="{{voice}}" class="choice" size="mini" data-path="{{voice.path}}" bindtap="toggleVoice">{{playingVoice === voice.path ? voicePlaybackLabel : '试听语音'}}</button>
       <button wx:if="{{voice}}" class="choice" size="mini" bindtap="removeDraftVoice">移除语音</button>
       <button wx:elif="{{recording}}" class="choice" size="mini" disabled="{{recording === 'stopping'}}" bindtap="stopVoiceRecording">{{recording === 'starting' ? '正在启动录音' : '结束录音'}}</button>
       <button wx:else class="choice" size="mini" disabled="{{choosingMedia}}" bindtap="startVoiceRecording">录音（最多 60 秒）</button>
@@ -53,5 +53,5 @@
   </view>
 
   <view wx:if="{{entries.length}}" class="section-title">我的记录</view>
-  <template is="entry-list" data="{{entries: entries, manage: true, editingId: editingId, choosingMedia: choosingMedia, recording: recording, playingVoice: playingVoice}}"/>
+  <template is="entry-list" data="{{entries: entries, manage: true, editingId: editingId, choosingMedia: choosingMedia, recording: recording, playingVoice: playingVoice, voicePlaybackLabel: voicePlaybackLabel}}"/>
 </view>

@@ -43,34 +43,83 @@ function stopRecording(page) {
   if (wasRecording) recorder.stop()
 }
 
-function stopVoice() {
+function stopVoice(resetView = true) {
+  clearTimeout(this.voiceStartTimer)
+  this.voiceStartTimer = null
   if (this.voicePlayer) {
     const player = this.voicePlayer
     this.voicePlayer = null
     player.destroy()
   }
-  this.setData({ playingVoice: '' })
+  if (resetView) this.setData({ playingVoice: '', voicePlaybackLabel: '' })
+}
+
+function playbackTime(seconds) {
+  const whole = Math.max(0, Math.floor(seconds || 0))
+  return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0')
 }
 
 function toggleVoice(event) {
   const { path } = event.currentTarget.dataset
   const alreadyPlaying = this.data.playingVoice === path
   stopVoice.call(this)
-  if (alreadyPlaying) return
+  if (alreadyPlaying || !path) return
 
+  try {
+    wx.getFileSystemManager().accessSync(path)
+  } catch (error) {
+    wx.showToast({ title: '找不到本机录音文件', icon: 'none' })
+    return
+  }
   const player = wx.createInnerAudioContext()
   this.voicePlayer = player
-  player.onEnded(() => {
-    if (this.voicePlayer === player) stopVoice.call(this)
-  })
-  player.onError(() => {
-    if (this.voicePlayer !== player) return
+  const isCurrent = () => this.voicePlayer === player
+  const fail = error => {
+    if (!isCurrent()) return
     stopVoice.call(this)
-    wx.showToast({ title: '无法播放语音', icon: 'none' })
+    const code = Number.isInteger(error?.errCode) ? '（' + error.errCode + '）' : ''
+    wx.showToast({ title: '无法播放语音' + code, icon: 'none' })
+  }
+
+  player.onPlay(() => {
+    if (isCurrent()) this.setData({ voicePlaybackLabel: '播放中 · 点击停止' })
   })
-  this.setData({ playingVoice: path })
-  player.src = path
-  player.play()
+  player.onTimeUpdate(() => {
+    if (!isCurrent()) return
+    if (player.currentTime > 0) clearTimeout(this.voiceStartTimer)
+    if (!Number.isFinite(player.duration) || player.duration <= 0) return
+    const label = playbackTime(player.currentTime) + ' / ' + playbackTime(player.duration) + ' · 停止'
+    if (label !== this.data.voicePlaybackLabel) this.setData({ voicePlaybackLabel: label })
+  })
+  player.onEnded(() => { if (isCurrent()) stopVoice.call(this) })
+  player.onError(fail)
+  this.setData({ playingVoice: path, voicePlaybackLabel: '正在加载 · 可取消' })
+  this.voiceStartTimer = setTimeout(fail, 8000)
+
+  let begun = false
+  const begin = () => {
+    if (!isCurrent() || begun) return
+    begun = true
+    try {
+      player.volume = 1
+      player.src = path
+      player.play()
+    } catch (error) {
+      fail(error)
+    }
+  }
+
+  if (typeof wx.setInnerAudioOption === 'function') {
+    // Apply the route before playback. Older clients can still use their default route.
+    try {
+      wx.setInnerAudioOption({ obeyMuteSwitch: false, speakerOn: true, mixWithOther: true, complete: begin })
+    } catch (error) {
+      begin()
+    }
+  } else {
+    player.obeyMuteSwitch = false
+    begin()
+  }
 }
 
 module.exports = { startRecording, stopRecording, stopVoice, toggleVoice }

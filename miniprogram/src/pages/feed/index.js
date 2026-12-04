@@ -45,7 +45,7 @@ Page({
     this.unsubscribeLocation?.()
     stopRecording(this)
     this.voicePageClosed = true
-    if (this.voicePlayer) this.voicePlayer.destroy()
+    stopVoice.call(this, false)
   },
   startVoiceRecording() {
     if (this.data.voice || this.data.choosingMedia || this.data.recording) return

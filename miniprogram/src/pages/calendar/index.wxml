@@ -6,5 +6,5 @@
   </picker>
   <view wx:if="{{error}}" class="note">{{error}}</view>
   <view wx:elif="{{!entries.length}}" class="note">这一天还没有记录。</view>
-  <template is="entry-list" data="{{entries: entries, playingVoice: playingVoice}}"/>
+  <template is="entry-list" data="{{entries: entries, playingVoice: playingVoice, voicePlaybackLabel: voicePlaybackLabel}}"/>
 </view>
