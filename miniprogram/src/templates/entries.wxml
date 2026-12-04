@@ -9,7 +9,7 @@
       <image wx:for="{{entry.photos}}" wx:for-item="photo" wx:key="*this" class="entry-photo" src="{{photo}}" mode="aspectFill" data-path="{{photo}}" data-paths="{{entry.photos}}" bindtap="previewPhotos"/>
     </view>
     <view>
-      <text wx:for="{{entry.tags}}" wx:for-item="tag" wx:key="*this" class="entry-tag">{{tag}}</text>
+      <text wx:for="{{entry.tags}}" wx:for-item="tag" wx:key="*this" class="entry-tag"># {{tag}}</text>
     </view>
     <view wx:if="{{entry.video}}">
       <button class="choice" size="mini" data-path="{{entry.video}}" bindtap="previewVideo">播放视频</button>

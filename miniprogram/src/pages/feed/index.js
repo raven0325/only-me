@@ -12,11 +12,14 @@ Page({
     theme: 'forest',
     ...emptyForm,
     moods, maxPhotos, composerOpen: false, choosingMedia: false, recording: '', playingVoice: '',
-    locationStatus: 'off', livePosition: null, positionLabel: '',
+    locationStatus: 'off', livePosition: null, positionLabel: '', todayLabel: '',
     entries: [], hasEntries: false
   },
   onShow() {
     showTheme.call(this)
+    const date = new Date()
+    const weekdays = ['日', '一', '二', '三', '四', '五', '六']
+    this.setData({ todayLabel: date.getMonth() + 1 + '月' + date.getDate() + '日　周' + weekdays[date.getDay()] })
     this.unsubscribeLocation = liveLocation.subscribe(({ status, current }) => {
       const positionLabel = current ? current.latitude.toFixed(4) + ', ' + current.longitude.toFixed(4) : ''
       this.setData({ locationStatus: status, livePosition: current, positionLabel })

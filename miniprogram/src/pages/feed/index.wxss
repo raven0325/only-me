@@ -5,7 +5,7 @@
   margin: 18rpx 0;
   padding: 20rpx;
   border: 1px solid var(--line);
-  border-radius: 20rpx;
+  border-radius: 6rpx;
   background: var(--bg);
   color: var(--ink);
 }
@@ -15,7 +15,7 @@
   margin: 6rpx;
   padding: 6rpx 20rpx;
   border: 1px solid var(--line);
-  border-radius: 999rpx;
+  border-radius: 5rpx;
   background: var(--paper);
   color: var(--ink);
   font-size: 26rpx;
@@ -32,7 +32,7 @@
   margin-top: 12rpx;
   padding: 0 18rpx;
   border: 1px solid var(--line);
-  border-radius: 16rpx;
+  border-radius: 6rpx;
   font-size: 28rpx;
 }
 
@@ -45,15 +45,14 @@
 .location-box button { margin-right: 12rpx; }
 .saved-location { display: flex; align-items: baseline; gap: 12rpx; }
 
-.feed-hero { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 18rpx; min-height: 246rpx; padding: 34rpx 32rpx; margin-bottom: 22rpx; border: 1px solid var(--line); border-radius: 38rpx; background: linear-gradient(128deg, var(--paper), var(--wash)); }
+.feed-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 20rpx; padding: 24rpx 0 43rpx; margin-bottom: 0; }
 .feed-copy { min-width: 0; }
-.brand-name { margin-bottom: 16rpx; color: var(--muted); font-size: 23rpx; font-weight: 600; line-height: 1.35; }
-.brand-english { margin-left: 8rpx; font-size: 17rpx; letter-spacing: 2rpx; white-space: nowrap; }
-.feed-hero .title { margin-bottom: 12rpx; }
-.hero-note { color: var(--muted); font-size: 27rpx; line-height: 1.4; }
-.hero-avatar { width: 142rpx; height: 142rpx; flex: none; border: 3rpx solid var(--paper); border-radius: 50%; box-shadow: 0 10rpx 26rpx rgba(44, 60, 47, .12); }
-.compose-trigger { width: 100%; }
-.compose-plus { margin-right: 12rpx; font-size: 32rpx; }
+.brand-name { margin-bottom: 27rpx; color: var(--accent); font-size: 21rpx; letter-spacing: 5rpx; }
+.feed-hero .title { margin-bottom: 21rpx; font-size: 75rpx; font-weight: 400; letter-spacing: 5rpx; }
+.hero-date { color: var(--muted); font-size: 23rpx; letter-spacing: 3rpx; }
+.hero-avatar { width: 92rpx; height: 92rpx; flex: none; margin-top: 6rpx; border: 1px solid var(--line); border-radius: 50%; opacity: .86; }
+.compose-trigger { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 3rpx; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); text-align: left; font-family: var(--serif); font-size: 32rpx; font-weight: 400; }
+.compose-plus { color: var(--accent); font-size: 34rpx; line-height: 1; }
 .composer-head { display: flex; align-items: center; justify-content: space-between; }
 .save { margin-top: 24rpx; }
 .composer-media { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 20rpx; }

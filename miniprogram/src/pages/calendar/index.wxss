@@ -1,14 +1,14 @@
 .month-card { padding: 20rpx 20rpx 26rpx; }
 .month-controls { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12rpx; }
-.month-label { padding: 12rpx 0; font-size: 31rpx; font-weight: 650; }
+.month-label { padding: 12rpx 0; font-family: var(--serif); font-size: 34rpx; font-weight: 400; }
 .month-chevron { margin-left: 4rpx; color: var(--muted); }
-.month-arrow { width: 66rpx; height: 66rpx; padding: 0; margin: 0; border-radius: 18rpx; color: var(--ink); background: var(--soft); font-size: 43rpx; line-height: 60rpx; }
+.month-arrow { width: 66rpx; height: 66rpx; padding: 0; margin: 0; border-radius: 6rpx; color: var(--ink); background: var(--soft); font-size: 43rpx; line-height: 60rpx; }
 .month-arrow[disabled] { opacity: .32; }
 .month-arrow::after, .calendar-day::after { border: 0; }
 .month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5rpx; text-align: center; }
 .week-day { padding: 12rpx 0; color: var(--muted); font-size: 22rpx; }
 .calendar-day, .calendar-blank { box-sizing: border-box; width: 100%; height: 68rpx; }
-.calendar-day { position: relative; padding: 0; margin: 0; border-radius: 17rpx; color: var(--ink); background: transparent; font-size: 27rpx; line-height: 65rpx; }
+.calendar-day { position: relative; padding: 0; margin: 0; border-radius: 6rpx; color: var(--ink); background: transparent; font-size: 27rpx; line-height: 65rpx; }
 .calendar-day[disabled] { opacity: .33; }
 .calendar-day.is-today { outline: 1px solid var(--accent); outline-offset: -1px; }
 .calendar-day.is-selected { color: var(--accent-ink); background: var(--accent); font-weight: 650; }

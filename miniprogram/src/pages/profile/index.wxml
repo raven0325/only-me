@@ -23,7 +23,7 @@
     <button wx:for="{{themes}}" wx:key="id" class="theme-tile {{theme === item.id ? 'is-active' : ''}}" data-id="{{item.id}}" bindtap="selectTheme">
       <view class="theme-colors">
         <view class="theme-paper" style="background:{{item.paper}}"></view>
-        <view class="theme-accent" style="background:{{item.ink}}"></view>
+        <view class="theme-accent" style="background:{{item.accent}}"></view>
       </view>
       <view class="theme-caption"><text>{{item.label}}</text><text wx:if="{{theme === item.id}}" class="theme-current">当前</text></view>
     </button>

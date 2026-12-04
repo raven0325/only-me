@@ -2,15 +2,15 @@
 <view class="screen theme-{{theme}}">
   <view class="feed-hero">
     <view class="feed-copy">
-      <view class="brand-name">小栖手记 <text class="brand-english">ONLY ME</text></view>
+      <view class="brand-name">小栖手记</view>
       <view class="title">我的世界</view>
-      <view class="hero-note">把日子慢慢收藏。</view>
+      <view class="hero-date">{{todayLabel}}</view>
     </view>
     <image class="hero-avatar" src="/assets/xiaoqi-avatar.png" mode="aspectFill" aria-label="小栖，小熊猫"/>
   </view>
 
   <button wx:if="{{!composerOpen}}" class="primary compose-trigger" bindtap="openComposer">
-    <text class="compose-plus">＋</text>{{draft || photos.length || video || voice ? '继续写日记' : '写一条日记'}}
+    <text>{{draft || photos.length || video || voice ? '继续写日记' : '写一条日记'}}</text><text class="compose-plus">＋</text>
   </button>
 
   <view wx:if="{{composerOpen}}" id="entry-form" class="card composer">

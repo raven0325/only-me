@@ -1,33 +1,9 @@
 const storageKey = 'only-me-mp:theme'
 const themes = [
-  {
-    "id": "forest",
-    "label": "森林绿",
-    "bg": "#f3f2ec",
-    "paper": "#fffefa",
-    "ink": "#294b3d", "muted": "#596b5f"
-  },
-  {
-    "id": "cream",
-    "label": "奶油色",
-    "bg": "#f7efe4",
-    "paper": "#fffaf3",
-    "ink": "#624c3b", "muted": "#775b44"
-  },
-  {
-    "id": "sunset",
-    "label": "晚霞粉",
-    "bg": "#f8e9e6",
-    "paper": "#fff8f5",
-    "ink": "#69464b", "muted": "#80565c"
-  },
-  {
-    "id": "night",
-    "label": "深夜蓝",
-    "bg": "#18232d",
-    "paper": "#25333e",
-    "ink": "#e5eaf0", "muted": "#b1bec9"
-  }
+  { id: 'forest', label: '素纸', bg: '#f4efe6', paper: '#faf6ed', ink: '#2c2a24', muted: '#645a4b', accent: '#6f5746' },
+  { id: 'cream', label: '陶土', bg: '#f2ecdf', paper: '#fcf8ef', ink: '#332a23', muted: '#6b5849', accent: '#79553e' },
+  { id: 'sunset', label: '暮霞', bg: '#f2e8e1', paper: '#fbf4ee', ink: '#382a27', muted: '#715952', accent: '#815745' },
+  { id: 'night', label: '墨夜', bg: '#25231f', paper: '#2d2a25', ink: '#eee5d4', muted: '#bdb09b', accent: '#d0ac91' }
 ]
 const defaultTheme = themes[0]
 
@@ -35,7 +11,7 @@ function applyTheme(id) {
   const theme = themes.find(item => item.id === id) || defaultTheme
   const dark = theme.id === 'night'
   wx.setNavigationBarColor({ backgroundColor: theme.bg, frontColor: dark ? '#ffffff' : '#000000' })
-  wx.setTabBarStyle({ backgroundColor: theme.paper, color: theme.muted, selectedColor: dark ? '#a2dbc0' : theme.ink, borderStyle: dark ? 'white' : 'black' })
+  wx.setTabBarStyle({ backgroundColor: theme.paper, color: theme.muted, selectedColor: theme.accent, borderStyle: dark ? 'white' : 'black' })
   return theme.id
 }
 

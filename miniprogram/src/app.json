@@ -12,14 +12,14 @@
   ],
   "window": {
     "navigationBarTitleText": "小栖手记",
-    "navigationBarBackgroundColor": "#f3f2ec",
+    "navigationBarBackgroundColor": "#f4efe6",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#f3f2ec"
+    "backgroundColor": "#f4efe6"
   },
   "tabBar": {
-    "color": "#526c59",
-    "selectedColor": "#2d5847",
-    "backgroundColor": "#fffefa",
+    "color": "#645a4b",
+    "selectedColor": "#6f5746",
+    "backgroundColor": "#faf6ed",
     "list": [
       {
         "pagePath": "pages/feed/index",
