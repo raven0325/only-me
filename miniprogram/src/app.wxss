@@ -14,3 +14,5 @@ page { font-family: -apple-system, "PingFang SC", sans-serif; }
 .entry-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .entry-tag { display: inline-block; margin: 12rpx 10rpx 0 0; padding: 2rpx 16rpx; border-radius: 999rpx; background: var(--soft); font-size: 24rpx; }
+
+.entry-photo { display: inline-block; width: 132rpx; height: 132rpx; margin: 12rpx 10rpx 0 0; border-radius: 16rpx; background: var(--soft); }

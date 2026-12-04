@@ -16,11 +16,18 @@
     </view>
     <view class="mood-label">标签（可选）</view>
     <input class="tag-input" value="{{tagInput}}" maxlength="300" placeholder="例如：旅行，家人（用逗号隔开）" bindinput="updateTags"/>
-    <button class="choice save" bindtap="saveEntry">{{editingId === null ? '保存到本机' : '保存修改'}}</button>
-    <button wx:if="{{editingId !== null}}" class="choice" bindtap="cancelEdit">取消编辑</button>
+    <view class="photo-tools">
+      <view wx:for="{{photos}}" wx:key="path" class="draft-photo">
+        <image class="entry-photo" src="{{item.path}}" mode="aspectFill"/>
+        <button class="choice" size="mini" disabled="{{choosingPhoto}}" data-index="{{index}}" bindtap="removeDraftPhoto">移除</button>
+      </view>
+      <button class="choice" size="mini" disabled="{{choosingPhoto || photos.length >= maxPhotos}}" bindtap="choosePhotos">添加照片（{{photos.length}}/{{maxPhotos}}）</button>
+    </view>
+    <button class="choice save" disabled="{{choosingPhoto}}" bindtap="saveEntry">{{editingId === null ? '保存到本机' : '保存修改'}}</button>
+    <button wx:if="{{editingId !== null}}" class="choice" disabled="{{choosingPhoto}}" bindtap="cancelEdit">取消编辑</button>
     <view wx:if="{{message}}" class="message">{{message}}</view>
   </view>
 
   <view wx:if="{{entries.length}}" class="section-title">我的记录</view>
-  <template is="entry-list" data="{{entries: entries, manage: true, editingId: editingId}}"/>
+  <template is="entry-list" data="{{entries: entries, manage: true, editingId: editingId, choosingPhoto: choosingPhoto}}"/>
 </view>

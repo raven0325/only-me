@@ -3,9 +3,10 @@
     <view class="entry-meta">{{entry.date}}<text wx:if="{{entry.mood}}"> · {{entry.mood}}</text></view>
     <text class="entry-text" selectable="{{true}}">{{entry.text}}</text>
     <text wx:for="{{entry.tags}}" wx:for-item="tag" wx:key="*this" class="entry-tag">{{tag}}</text>
+    <image wx:for="{{entry.photos}}" wx:for-item="photo" wx:key="*this" class="entry-photo" src="{{photo}}" mode="aspectFill" data-path="{{photo}}" data-paths="{{entry.photos}}" bindtap="previewPhotos"/>
     <view wx:if="{{manage}}" class="entry-actions">
-      <button class="choice" size="mini" disabled="{{editingId !== null}}" data-id="{{entry.id}}" bindtap="editEntry">编辑</button>
-      <button class="choice" size="mini" disabled="{{editingId !== null}}" data-id="{{entry.id}}" bindtap="deleteEntry">删除</button>
+      <button class="choice" size="mini" disabled="{{editingId !== null || choosingPhoto}}" data-id="{{entry.id}}" bindtap="editEntry">编辑</button>
+      <button class="choice" size="mini" disabled="{{editingId !== null || choosingPhoto}}" data-id="{{entry.id}}" bindtap="deleteEntry">删除</button>
     </view>
   </view>
 </template>
